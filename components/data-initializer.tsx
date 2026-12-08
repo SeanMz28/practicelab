@@ -165,6 +165,30 @@ export function DataInitializer() {
             },
           })
         }
+
+        const deCourse = dummyCourses.find((c) => c.code === "APM2611")
+        if (deCourse) {
+          const deQuizzes = dummyAssessments.filter((a) => a.courseId === deCourse.id)
+          for (const quiz of deQuizzes) {
+            await ensureCourseWithAssessment({
+              course: {
+                name: deCourse.name,
+                code: deCourse.code,
+                description: deCourse.description,
+                color: deCourse.color,
+              },
+              assessment: {
+                title: quiz.title,
+                description: quiz.description,
+                type: quiz.type,
+                questions: quiz.questions,
+                timeLimit: quiz.timeLimit,
+                dueDate: quiz.dueDate,
+                createdAt: quiz.createdAt,
+              },
+            })
+          }
+        }
       })
       .catch((err) => {
         console.error("Seed failed", err)

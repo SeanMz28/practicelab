@@ -159,6 +159,13 @@ export const dummyCourses: Course[] = [
     description: "Bible studies focused on building a deeper relationship with God.",
     color: "bg-indigo-500",
   },
+  {
+    id: "10",
+    name: "Differential Equations",
+    code: "APM2611",
+    description: "UNISA APM2611 exam preparation: first-order equations, modelling, higher-order equations, Laplace transforms and Fourier series.",
+    color: "bg-teal-600",
+  },
 ]
 
 // Dummy notes
@@ -6591,6 +6598,894 @@ const grade4DataHandlingQuiz: Assessment = {
   ],
 }
 
+// APM2611 Differential Equations: one quiz per Week 1 study day, then a mixed review.
+// The days follow the Week 1 notes (Zill & Wright 2.2–2.5 and 3.1–3.2). Every answer was checked by
+// substituting it back into its equation. Equations are $LaTeX$, typeset by MathText (KaTeX).
+const apm2611Week1Day1Quiz: Assessment = {
+  id: "apm2611-week1-day1",
+  courseId: "10",
+  title: "Week 1 Day 1: Separable Equations",
+  description:
+    "Spot separable equations, find constant and singular solutions, solve initial-value problems and give the interval of definition. 8 questions, 14 marks.",
+  type: "quiz",
+  timeLimit: 20,
+  createdAt: "2026-12-06T08:00:00Z",
+  questions: [
+    {
+      id: "apm-w1d1-q1",
+      type: "multi-select",
+      question: "Which of these equations are separable, that is, can be written as $\\frac{dy}{dx} = g(x)\\,h(y)$?",
+      points: 3,
+      options: [
+        "$\\frac{dy}{dx} = xy + x - y - 1$",
+        "$\\frac{dy}{dx} = \\sin(x + y)$",
+        "$\\frac{dy}{dx} = e^{x+y}$",
+        "$\\frac{dy}{dx} = x + y$",
+        "$x\\frac{dy}{dx} = y\\ln y$",
+        "$\\frac{dy}{dx} = x^2 + y^2$",
+      ],
+      correctOptions: [0, 2, 4],
+      explanation:
+        "$xy + x - y - 1$ factors by grouping as $(x - 1)(y + 1)$, and $e^{x+y} = e^x e^y$. $x\\frac{dy}{dx} = y\\ln y$ gives $\\frac{dy}{dx} = \\frac{1}{x}\\,y\\ln y$. The other three cannot be split into a function of $x$ times a function of $y$.",
+    },
+    {
+      id: "apm-w1d1-q2",
+      type: "multiple-choice",
+      question: "Before dividing by $h(y)$, what are the constant solutions of $\\frac{dy}{dx} = x(y^2 - 9)$?",
+      points: 1,
+      options: ["$y = 3$ only", "$y = 3$ and $y = -3$", "$y = 0$", "There are none"],
+      correctAnswer: 1,
+      explanation:
+        "Constant solutions are the roots of $h(y) = y^2 - 9 = 0$, so $y = 3$ and $y = -3$. Write them down before you divide by $y^2 - 9$.",
+    },
+    {
+      id: "apm-w1d1-q3",
+      type: "multiple-choice",
+      question: "Find the general solution of $\\frac{dy}{dx} = (y - 1)\\cos x$.",
+      points: 1,
+      options: [
+        "$y = 1 + Ce^{\\sin x}$",
+        "$y = 1 + Ce^{-\\sin x}$",
+        "$y = -1 + Ce^{\\sin x}$",
+        "$y = 1 + \\sin x + C$",
+      ],
+      correctAnswer: 0,
+      explanation:
+        "$\\int \\frac{dy}{y - 1} = \\int \\cos x\\,dx$ gives $\\ln|y - 1| = \\sin x + c$, so $y = 1 + Ce^{\\sin x}$ with $C = \\pm e^{c}$. $C = 0$ gives back the constant solution $y = 1$.",
+    },
+    {
+      id: "apm-w1d1-q4",
+      type: "multiple-choice",
+      question:
+        "Solve $\\frac{dy}{dx} = y^2$, $y(0) = 1$. What is the largest interval containing $x = 0$ on which the solution is defined?",
+      points: 1,
+      options: ["$(-\\infty, \\infty)$", "$(-\\infty, 1)$", "$(1, \\infty)$", "$(-1, 1)$"],
+      correctAnswer: 1,
+      explanation:
+        "$\\int y^{-2}\\,dy = \\int dx$ gives $-\\frac{1}{y} = x + c$. $y(0) = 1$ gives $c = -1$, so $y = \\frac{1}{1 - x}$. It is undefined at $x = 1$, so the largest interval containing $0$ is $(-\\infty, 1)$.",
+    },
+    {
+      id: "apm-w1d1-q5",
+      type: "multiple-choice",
+      question: "Find an implicit solution of $\\frac{dy}{dx} = e^{3x+2y}$.",
+      points: 1,
+      options: ["$3e^{-2y} + 2e^{3x} = C$", "$2e^{-2y} + 3e^{3x} = C$", "$3e^{-2y} - 2e^{3x} = C$", "$e^{-2y} + e^{3x} = C$"],
+      correctAnswer: 0,
+      explanation:
+        "Split $e^{3x+2y} = e^{3x}e^{2y}$ and separate: $\\int e^{-2y}\\,dy = \\int e^{3x}\\,dx$, so $-\\frac{1}{2}e^{-2y} = \\frac{1}{3}e^{3x} + c$. Multiply by $-6$: $3e^{-2y} + 2e^{3x} = C$.",
+    },
+    {
+      id: "apm-w1d1-q6",
+      type: "multiple-choice",
+      question:
+        "$\\frac{dy}{dx} = y^2 - 4$ has the one-parameter family $y = \\frac{2(1 + Ce^{4x})}{1 - Ce^{4x}}$. Which constant solution is a singular solution?",
+      points: 1,
+      options: ["$y = 2$", "$y = -2$", "Both $y = 2$ and $y = -2$", "Neither: the family contains both"],
+      correctAnswer: 1,
+      explanation:
+        "$C = 0$ gives $y = 2$, so $y = 2$ is in the family. Setting the family equal to $-2$ gives $1 + Ce^{4x} = -1 + Ce^{4x}$, which is impossible, so no $C$ gives $y = -2$. It is a singular solution.",
+    },
+    {
+      id: "apm-w1d1-q7",
+      type: "multiple-choice",
+      question:
+        "Consider $\\frac{dy}{dx} = 3\\sqrt[3]{y^2}$ with $y(0) = 0$. What does the existence and uniqueness theorem (Theorem 1.2.1) tell you?",
+      points: 1,
+      options: [
+        "It guarantees exactly one solution through $(0, 0)$",
+        "$\\partial f/\\partial y = 2/\\sqrt[3]{y}$ is not continuous at $y = 0$, so the theorem gives no conclusion; in fact $y = 0$ and $y = x^3$ both pass through $(0, 0)$",
+        "It proves that there are exactly two solutions through $(0, 0)$",
+        "It shows that no solution passes through $(0, 0)$",
+      ],
+      correctAnswer: 1,
+      explanation:
+        "The theorem needs $f$ and $\\frac{\\partial f}{\\partial y}$ to be continuous near the point. When that fails it says nothing either way, so to show non-uniqueness you exhibit two solutions: $y = 0$ and $y = x^3$ both satisfy the equation and $y(0) = 0$.",
+    },
+    {
+      id: "apm-w1d1-q8",
+      type: "matching",
+      question: "Put the steps for solving a separable equation in order: drag each step onto 1st to 5th.",
+      points: 5,
+      matchPrompts: ["1st", "2nd", "3rd", "4th", "5th"],
+      options: [
+        "Separate the variables and integrate both sides",
+        "Use the initial condition and state the interval",
+        "Write down the constant solutions, $h(y) = 0$",
+        "Check whether each constant solution is singular",
+        "Solve for $y$ if you can",
+      ],
+      correctMatches: [2, 0, 4, 3, 1],
+      explanation:
+        "Constant solutions come first, because dividing by $h(y)$ loses them. After integrating and solving for $y$, check whether each constant solution is in the family, then use the initial condition and give the largest interval containing $x_0$.",
+    },
+  ],
+}
+
+const apm2611Week1Day2Quiz: Assessment = {
+  id: "apm2611-week1-day2",
+  courseId: "10",
+  title: "Week 1 Day 2: Linear Equations",
+  description:
+    "Put linear equations in standard form, find the integrating factor, solve, and give the interval of definition. 8 questions, 8 marks.",
+  type: "quiz",
+  timeLimit: 20,
+  createdAt: "2026-12-06T08:10:00Z",
+  questions: [
+    {
+      id: "apm-w1d2-q1",
+      type: "multiple-choice",
+      question: "Which of these is a linear first-order equation in $y$?",
+      points: 1,
+      options: [
+        "$x^2\\frac{dy}{dx} + (\\sin x)\\,y = e^x$",
+        "$\\frac{dy}{dx} + y^2 = x$",
+        "$y\\frac{dy}{dx} + x = 0$",
+        "$\\frac{dy}{dx} = \\sin y$",
+      ],
+      correctAnswer: 0,
+      explanation:
+        "In a linear equation $y$ and $\\frac{dy}{dx}$ appear only to the first power and are never multiplied together. The coefficients may be any functions of $x$, like $x^2$ and $\\sin x$.",
+    },
+    {
+      id: "apm-w1d2-q2",
+      type: "multiple-choice",
+      question:
+        "Put $x\\frac{dy}{dx} - 3y = x^5$ in standard form $\\frac{dy}{dx} + P(x)\\,y = f(x)$. What is $P(x)$?",
+      points: 1,
+      options: ["$-3$", "$-\\frac{3}{x}$", "$\\frac{3}{x}$", "$-3x$"],
+      correctAnswer: 1,
+      explanation:
+        "Divide every term by $x$ first: $\\frac{dy}{dx} - \\frac{3}{x}y = x^4$. So $P(x) = -\\frac{3}{x}$, sign included.",
+    },
+    {
+      id: "apm-w1d2-q3",
+      type: "multiple-choice",
+      question: "What is the integrating factor $\\mu(x)$ for $x\\frac{dy}{dx} - 3y = x^5$ on $x > 0$?",
+      points: 1,
+      options: ["$x^3$", "$x^{-3}$", "$-x^3$", "$e^{-3x}$"],
+      correctAnswer: 1,
+      explanation:
+        "$\\mu(x) = e^{\\int -3/x\\,dx} = e^{-3\\ln x} = x^{-3}$. A power in front of $\\ln x$ moves into the exponent of $x$; it does not become a factor.",
+    },
+    {
+      id: "apm-w1d2-q4",
+      type: "multiple-choice",
+      question: "Find the general solution of $x\\frac{dy}{dx} - 3y = x^5$.",
+      points: 1,
+      options: [
+        "$y = \\frac{x^5}{2} + cx^3$",
+        "$y = \\frac{x^5}{2} + c$",
+        "$y = \\frac{x^5}{2} + cx^{-3}$",
+        "$y = \\frac{x^6}{3} + cx^3$",
+      ],
+      correctAnswer: 0,
+      explanation:
+        "With $\\mu = x^{-3}$: $\\frac{d}{dx}\\left[x^{-3}y\\right] = x^{-3}\\cdot x^4 = x$, so $x^{-3}y = \\frac{x^2}{2} + c$ and $y = \\frac{x^5}{2} + cx^3$. The constant is multiplied by $x^3$ too. $\\frac{x^6}{3}$ comes from forgetting to divide the right-hand side by $x$.",
+    },
+    {
+      id: "apm-w1d2-q5",
+      type: "multiple-choice",
+      question:
+        "For $x\\frac{dy}{dx} - 3y = x^5$, what is the largest interval containing $x = 1$ on which the general solution is guaranteed?",
+      points: 1,
+      options: ["$(-\\infty, \\infty)$", "$(0, \\infty)$", "$(-\\infty, 0)$", "$(1, \\infty)$"],
+      correctAnswer: 1,
+      explanation:
+        "In standard form, $P(x) = -\\frac{3}{x}$ is not continuous at $x = 0$, while $f(x) = x^4$ is continuous everywhere. The largest interval containing $1$ that avoids $0$ is $(0, \\infty)$.",
+    },
+    {
+      id: "apm-w1d2-q6",
+      type: "multiple-choice",
+      question: "Solve $\\frac{dy}{dx} + y = e^x$, $y(0) = 1$.",
+      points: 1,
+      options: [
+        "$y = \\frac{1}{2}e^x + \\frac{1}{2}e^{-x}$",
+        "$y = \\frac{1}{2}e^x + e^{-x}$",
+        "$y = e^x$",
+        "$y = \\frac{1}{2}e^x + \\frac{1}{2}$",
+      ],
+      correctAnswer: 0,
+      explanation:
+        "$\\mu = e^x$, so $\\frac{d}{dx}\\left[e^x y\\right] = e^{2x}$, $e^x y = \\frac{1}{2}e^{2x} + c$ and $y = \\frac{1}{2}e^x + ce^{-x}$. Then $y(0) = \\frac{1}{2} + c = 1$ gives $c = \\frac{1}{2}$. Adding $c$ after dividing by $\\mu$ leads to the wrong $\\frac{1}{2}e^x + \\frac{1}{2}$.",
+    },
+    {
+      id: "apm-w1d2-q7",
+      type: "multiple-choice",
+      question: "What is the integrating factor for $\\frac{dy}{dx} - 2xy = x$?",
+      points: 1,
+      options: ["$e^{x^2}$", "$e^{-x^2}$", "$e^{-2x}$", "$-e^{x^2}$"],
+      correctAnswer: 1,
+      explanation: "$P(x) = -2x$, including the minus sign, so $\\mu = e^{\\int -2x\\,dx} = e^{-x^2}$.",
+    },
+    {
+      id: "apm-w1d2-q8",
+      type: "multiple-choice",
+      question: "Find the general solution of $\\frac{dy}{dx} - 2xy = x$.",
+      points: 1,
+      options: [
+        "$y = -\\frac{1}{2} + ce^{x^2}$",
+        "$y = \\frac{1}{2} + ce^{x^2}$",
+        "$y = -\\frac{1}{2} + ce^{-x^2}$",
+        "$y = -\\frac{1}{2}e^{x^2} + c$",
+      ],
+      correctAnswer: 0,
+      explanation:
+        "$\\frac{d}{dx}\\left[e^{-x^2}y\\right] = xe^{-x^2}$, and $\\int xe^{-x^2}\\,dx = -\\frac{1}{2}e^{-x^2}$. So $e^{-x^2}y = -\\frac{1}{2}e^{-x^2} + c$ and $y = -\\frac{1}{2} + ce^{x^2}$. Check: $y' - 2xy = 2cxe^{x^2} + x - 2cxe^{x^2} = x$.",
+    },
+  ],
+}
+
+const apm2611Week1Day3Quiz: Assessment = {
+  id: "apm2611-week1-day3",
+  courseId: "10",
+  title: "Week 1 Day 3: Exact Equations",
+  description:
+    "Test for exactness, read M and N with the right signs, find f(x, y) = c and solve an initial-value problem. 8 questions, 14 marks.",
+  type: "quiz",
+  timeLimit: 20,
+  createdAt: "2026-12-06T08:20:00Z",
+  questions: [
+    {
+      id: "apm-w1d3-q1",
+      type: "multi-select",
+      question: "Which of these equations are exact?",
+      points: 3,
+      options: [
+        "$(2x + y)\\,dx + (x + 6y)\\,dy = 0$",
+        "$(x - y)\\,dx + (x + y)\\,dy = 0$",
+        "$(x + y)\\,dx - (y - x)\\,dy = 0$",
+        "$3x^2y\\,dx + (x^2 + y)\\,dy = 0$",
+        "$(e^y + y)\\,dx + (xe^y - x)\\,dy = 0$",
+        "$(y^2 + 3)\\,dx + (2xy - 1)\\,dy = 0$",
+      ],
+      correctOptions: [0, 2, 5],
+      explanation:
+        "Compare $\\frac{\\partial M}{\\partial y}$ with $\\frac{\\partial N}{\\partial x}$. Exact: $1 = 1$; then $N = -(y - x) = x - y$, so $1 = 1$; and $2y = 2y$. Not exact: $-1 \\ne 1$, $3x^2 \\ne 2x$ and $e^y + 1 \\ne e^y - 1$.",
+    },
+    {
+      id: "apm-w1d3-q2",
+      type: "multiple-choice",
+      question: "In $(3x^2 + y)\\,dx - (2y - x)\\,dy = 0$, what is $N(x, y)$?",
+      points: 1,
+      options: ["$2y - x$", "$x - 2y$", "$2y + x$", "$-2y - x$"],
+      correctAnswer: 1,
+      explanation:
+        "The equation is $M\\,dx + N\\,dy = 0$, so the minus sign belongs to $N$: $N = -(2y - x) = x - 2y$. Then $\\frac{\\partial M}{\\partial y} = 1 = \\frac{\\partial N}{\\partial x}$, so it is exact.",
+    },
+    {
+      id: "apm-w1d3-q3",
+      type: "multiple-choice",
+      question: "Integrate $M = 3x^2 + y$ with respect to $x$. What do you write for $f(x, y)$?",
+      points: 1,
+      options: ["$x^3 + xy + g(y)$", "$x^3 + xy + c$", "$x^3 + y + g(y)$", "$6x + g(y)$"],
+      correctAnswer: 0,
+      explanation:
+        "$y$ is held constant, so $\\int y\\,dx = xy$. The 'constant' of integration can be any function of $y$, so write $g(y)$, not $c$.",
+    },
+    {
+      id: "apm-w1d3-q4",
+      type: "multiple-choice",
+      question: "Finish solving $(3x^2 + y)\\,dx - (2y - x)\\,dy = 0$.",
+      points: 1,
+      options: ["$x^3 + xy - y^2 = c$", "$x^3 + xy + y^2 = c$", "$x^3 + 2xy - y^2 = c$", "$x^3 + xy - y^2$"],
+      correctAnswer: 0,
+      explanation:
+        "From $f = x^3 + xy + g(y)$: $\\frac{\\partial f}{\\partial y} = x + g'(y) = x - 2y$, so $g'(y) = -2y$ and $g(y) = -y^2$. The solution is the equation $x^3 + xy - y^2 = c$; $f$ on its own, with no $= c$, is not a solution.",
+    },
+    {
+      id: "apm-w1d3-q5",
+      type: "multiple-choice",
+      question: "You solve for $g'(y)$ and it still contains $x$. What does that tell you?",
+      points: 1,
+      options: [
+        "Move the $x$-terms into $g(y)$",
+        "The equation is not exact, or there is an algebra slip: go back and check",
+        "Integrate with respect to $x$ instead",
+        "Set $x = 0$ and carry on",
+      ],
+      correctAnswer: 1,
+      explanation:
+        "$g$ is a function of $y$ only. If $x$ is left in $g'(y)$, either $\\frac{\\partial M}{\\partial y} \\ne \\frac{\\partial N}{\\partial x}$ or a sign or derivative went wrong earlier.",
+    },
+    {
+      id: "apm-w1d3-q6",
+      type: "multiple-choice",
+      question: "Solve $(y\\cos x + 2xe^y)\\,dx + (\\sin x + x^2e^y - 1)\\,dy = 0$ with $y(0) = 1$.",
+      points: 1,
+      options: [
+        "$y\\sin x + x^2e^y - y = -1$",
+        "$y\\sin x + x^2e^y - y = 0$",
+        "$y\\sin x + x^2e^y - y = 1$",
+        "$y\\sin x + x^2e^y = 1$",
+      ],
+      correctAnswer: 0,
+      explanation:
+        "$\\frac{\\partial M}{\\partial y} = \\cos x + 2xe^y = \\frac{\\partial N}{\\partial x}$. $f = y\\sin x + x^2e^y + g(y)$, and $\\frac{\\partial f}{\\partial y} = N$ gives $g'(y) = -1$, so $g(y) = -y$. At $x = 0$, $y = 1$: $0 + 0 - 1 = c$, so $c = -1$.",
+    },
+    {
+      id: "apm-w1d3-q7",
+      type: "multiple-choice",
+      question: "For which value of $k$ is $(y^3 + kxy^4 - 2x)\\,dx + (3xy^2 + 20x^2y^3)\\,dy = 0$ exact?",
+      points: 1,
+      options: ["$k = 5$", "$k = 10$", "$k = 20$", "$k = 40$"],
+      correctAnswer: 1,
+      explanation:
+        "$\\frac{\\partial M}{\\partial y} = 3y^2 + 4kxy^3$ and $\\frac{\\partial N}{\\partial x} = 3y^2 + 40xy^3$. These are equal when $4k = 40$, so $k = 10$.",
+    },
+    {
+      id: "apm-w1d3-q8",
+      type: "matching",
+      question: "Put the steps for solving an exact equation in order: drag each step onto 1st to 5th.",
+      points: 5,
+      matchPrompts: ["1st", "2nd", "3rd", "4th", "5th"],
+      options: [
+        "Integrate $M$ with respect to $x$ and add $g(y)$",
+        "Write the answer as $f(x, y) = c$",
+        "Write down $M$ and $N$, keeping every sign",
+        "Differentiate with respect to $y$, set it equal to $N$ and find $g(y)$",
+        "Show that $\\frac{\\partial M}{\\partial y} = \\frac{\\partial N}{\\partial x}$",
+      ],
+      correctMatches: [2, 4, 0, 3, 1],
+      explanation:
+        "Read $M$ and $N$ carefully (a $-(\\ldots)\\,dy$ makes $N$ negative), show the exactness test because it earns marks, integrate $M$ with respect to $x$, find $g(y)$ from $\\frac{\\partial f}{\\partial y} = N$, and give the solution as $f(x, y) = c$.",
+    },
+  ],
+}
+
+const apm2611Week1Day4Quiz: Assessment = {
+  id: "apm2611-week1-day4",
+  courseId: "10",
+  title: "Week 1 Day 4: Bernoulli Equations",
+  description:
+    "Recognise Bernoulli equations, choose the substitution for u, reduce to a linear equation and remember the solution y = 0. 8 questions, 8 marks.",
+  type: "quiz",
+  timeLimit: 20,
+  createdAt: "2026-12-06T08:30:00Z",
+  questions: [
+    {
+      id: "apm-w1d4-q1",
+      type: "multiple-choice",
+      question: "Which equation is a Bernoulli equation that is not linear?",
+      points: 1,
+      options: [
+        "$\\frac{dy}{dx} + \\frac{y}{x} = x^2y^2$",
+        "$\\frac{dy}{dx} + \\frac{y}{x} = x^2$",
+        "$\\frac{dy}{dx} + y^2 = x$",
+        "$\\frac{dy}{dx} = \\sin(xy)$",
+      ],
+      correctAnswer: 0,
+      explanation:
+        "A Bernoulli equation has the form $\\frac{dy}{dx} + P(x)\\,y = f(x)\\,y^n$. $\\frac{dy}{dx} + \\frac{y}{x} = x^2y^2$ fits with $n = 2$. $\\frac{dy}{dx} + \\frac{y}{x} = x^2$ is linear ($n = 0$), and $\\frac{dy}{dx} + y^2 = x$ has the extra term $x$, which is not a power of $y$ times a function of $x$.",
+    },
+    {
+      id: "apm-w1d4-q2",
+      type: "multiple-choice",
+      question: "Which substitution turns $\\frac{dy}{dx} - y = e^xy^3$ into a linear equation?",
+      points: 1,
+      options: ["$u = y^3$", "$u = y^{-2}$", "$u = y^{-3}$", "$u = y^2$"],
+      correctAnswer: 1,
+      explanation: "Here $n = 3$, so $u = y^{1-n} = y^{-2}$.",
+    },
+    {
+      id: "apm-w1d4-q3",
+      type: "multiple-choice",
+      question:
+        "You solve $\\frac{dy}{dx} + y = xy^4$ with $u = y^{-3}$ and find a one-parameter family. What else must the final answer include?",
+      points: 1,
+      options: [
+        "$y = 0$, which the substitution excludes",
+        "$y = 1$",
+        "Nothing: the family contains every solution",
+        "$u = 0$",
+      ],
+      correctAnswer: 0,
+      explanation:
+        "For $n > 0$, $y = 0$ solves the equation, but $u = y^{-3}$ needs $y \\ne 0$, so the family misses it. State it separately; the memo gives a mark for it.",
+    },
+    {
+      id: "apm-w1d4-q4",
+      type: "multiple-choice",
+      question: "With $u = y^{-1}$, what linear equation does $\\frac{dy}{dx} + \\frac{1}{x}y = xy^2$ become?",
+      points: 1,
+      options: [
+        "$\\frac{du}{dx} - \\frac{1}{x}u = -x$",
+        "$\\frac{du}{dx} + \\frac{1}{x}u = x$",
+        "$\\frac{du}{dx} - \\frac{1}{x}u = x$",
+        "$\\frac{du}{dx} + \\frac{1}{x}u = -x$",
+      ],
+      correctAnswer: 0,
+      explanation:
+        "The result is $\\frac{du}{dx} + (1 - n)P(x)\\,u = (1 - n)f(x)$. With $n = 2$, $P = \\frac{1}{x}$ and $f = x$, this is $\\frac{du}{dx} - \\frac{1}{x}u = -x$.",
+    },
+    {
+      id: "apm-w1d4-q5",
+      type: "multiple-choice",
+      question: "Solve $\\frac{dy}{dx} + \\frac{1}{x}y = xy^2$ for $x > 0$. Which non-zero solutions do you get?",
+      points: 1,
+      options: [
+        "$y = \\frac{1}{cx - x^2}$",
+        "$y = cx - x^2$",
+        "$y = \\frac{1}{c - x^2}$",
+        "$y = \\frac{1}{x^2 + cx}$",
+      ],
+      correctAnswer: 0,
+      explanation:
+        "$\\frac{du}{dx} - \\frac{1}{x}u = -x$ has $\\mu = x^{-1}$, so $\\frac{d}{dx}\\left[\\frac{u}{x}\\right] = -1$, $\\frac{u}{x} = -x + c$ and $u = cx - x^2$. Since $y = \\frac{1}{u}$, $y = \\frac{1}{cx - x^2}$. Stopping at $u$ is a common slip.",
+    },
+    {
+      id: "apm-w1d4-q6",
+      type: "multiple-choice",
+      question:
+        "Put $x\\frac{dy}{dx} - 2y = 3xy^3$ in the form $\\frac{dy}{dx} + P(x)\\,y = f(x)\\,y^n$. What are $P(x)$, $f(x)$ and $n$?",
+      points: 1,
+      options: [
+        "$P(x) = -\\frac{2}{x},\\quad f(x) = 3,\\quad n = 3$",
+        "$P(x) = -2,\\quad f(x) = 3x,\\quad n = 3$",
+        "$P(x) = -\\frac{2}{x},\\quad f(x) = 3x,\\quad n = 3$",
+        "$P(x) = -\\frac{2}{x},\\quad f(x) = 3,\\quad n = 2$",
+      ],
+      correctAnswer: 0,
+      explanation:
+        "Divide every term by $x$: $\\frac{dy}{dx} - \\frac{2}{x}y = 3y^3$. Dividing changes $P(x)$ and $f(x)$ but not $n$.",
+    },
+    {
+      id: "apm-w1d4-q7",
+      type: "multiple-choice",
+      question: "With $n = 3$ and $u = y^{-2}$, what is $\\frac{dy}{dx}$ in terms of $u$?",
+      points: 1,
+      options: [
+        "$\\frac{dy}{dx} = -\\frac{1}{2u\\sqrt{u}}\\,\\frac{du}{dx}$",
+        "$\\frac{dy}{dx} = \\frac{1}{2\\sqrt{u}}\\,\\frac{du}{dx}$",
+        "$\\frac{dy}{dx} = -\\frac{1}{u^2}\\,\\frac{du}{dx}$",
+        "$\\frac{dy}{dx} = -2u^{-3}\\,\\frac{du}{dx}$",
+      ],
+      correctAnswer: 0,
+      explanation:
+        "Write $y$ in terms of $u$ first: $y = \\frac{1}{\\sqrt{u}} = u^{-1/2}$. The chain rule gives $\\frac{dy}{dx} = -\\frac{1}{2}u^{-3/2}\\,\\frac{du}{dx}$, which is $-\\frac{1}{2u\\sqrt{u}}\\,\\frac{du}{dx}$.",
+    },
+    {
+      id: "apm-w1d4-q8",
+      type: "multiple-choice",
+      question: "Find all solutions of $\\frac{dy}{dx} + y = y^2$.",
+      points: 1,
+      options: [
+        "$y = \\frac{1}{1 + ce^x}\\ \\text{and}\\ y = 0$",
+        "$y = \\frac{1}{1 + ce^x}\\ \\text{only}$",
+        "$y = 1 + ce^x\\ \\text{and}\\ y = 0$",
+        "$y = \\frac{1}{1 + ce^{-x}}\\ \\text{and}\\ y = 0$",
+      ],
+      correctAnswer: 0,
+      explanation:
+        "$n = 2$, so $u = y^{-1}$ gives $\\frac{du}{dx} - u = -1$. With $\\mu = e^{-x}$, $e^{-x}u = e^{-x} + c$, so $u = 1 + ce^x$ and $y = \\frac{1}{1 + ce^x}$. Add $y = 0$, which the substitution loses.",
+    },
+  ],
+}
+
+const apm2611Week1Day5Quiz: Assessment = {
+  id: "apm2611-week1-day5",
+  courseId: "10",
+  title: "Week 1 Day 5: Growth, Decay and Mixing",
+  description:
+    "Build growth, decay and mixing models from the words, solve them, and answer the question that is asked. 9 questions, 9 marks.",
+  type: "quiz",
+  timeLimit: 25,
+  createdAt: "2026-12-06T08:40:00Z",
+  questions: [
+    {
+      id: "apm-w1d5-q1",
+      type: "multiple-choice",
+      question: "“The rate of change of $A$ is proportional to the amount present.” Which equation says this?",
+      points: 1,
+      options: ["$\\frac{dA}{dt} = kA$", "$\\frac{dA}{dt} = k$", "$\\frac{dA}{dt} = kt$", "$\\frac{dA}{dt} = A + k$"],
+      correctAnswer: 0,
+      explanation:
+        "“Proportional to the amount present” means the rate is a constant $k$ times $A$. Its solution is $A = A_0e^{kt}$.",
+    },
+    {
+      id: "apm-w1d5-q2",
+      type: "multiple-choice",
+      question: "A radioactive substance has a half-life of 10 years. In $A = A_0e^{kt}$, what is $k$?",
+      points: 1,
+      options: [
+        "$k = -\\frac{\\ln 2}{10} \\approx -0.0693$",
+        "$k = \\frac{\\ln 2}{10} \\approx 0.0693$",
+        "$k = -10\\ln 2 \\approx -6.93$",
+        "$k = -\\frac{1}{20} = -0.05$",
+      ],
+      correctAnswer: 0,
+      explanation:
+        "$\\frac{1}{2}A_0 = A_0e^{10k}$ gives $10k = \\ln\\frac{1}{2} = -\\ln 2$, so $k = -\\frac{\\ln 2}{10}$. Decay means $k < 0$.",
+    },
+    {
+      id: "apm-w1d5-q3",
+      type: "multiple-choice",
+      question: "50 mg of the same substance (half-life 10 years) is stored. How much is left after 25 years?",
+      points: 1,
+      options: ["About 8.84 mg", "12.5 mg", "10 mg", "6.25 mg"],
+      correctAnswer: 0,
+      explanation:
+        "25 years is 2.5 half-lives, so $A = 50e^{-2.5\\ln 2} \\approx 8.84$ mg. 12.5 mg is what is left after 20 years.",
+    },
+    {
+      id: "apm-w1d5-q4",
+      type: "multiple-choice",
+      question: "A bacteria culture grows exponentially from 100 to 400 in 4 hours. What is its doubling time?",
+      points: 1,
+      options: ["1 hour", "2 hours", "3 hours", "4 hours"],
+      correctAnswer: 1,
+      explanation:
+        "$400 = 100e^{4k}$ gives $k = \\frac{\\ln 4}{4} = \\frac{\\ln 2}{2}$, so the doubling time is $\\frac{\\ln 2}{k} = 2$ hours. Quadrupling is two doublings.",
+    },
+    {
+      id: "apm-w1d5-q5",
+      type: "multiple-choice",
+      question: "A population grows exponentially from $P_0$ to $1.5P_0$ in 2 years. When will it have tripled?",
+      points: 1,
+      options: ["After 4 years", "After about 5.42 years", "After 6 years", "After about 2.71 years"],
+      correctAnswer: 1,
+      explanation:
+        "$1.5 = e^{2k}$ gives $k = \\frac{\\ln 1.5}{2}$. Then $3 = e^{kt}$ gives $t = \\frac{\\ln 3}{k} = \\frac{2\\ln 3}{\\ln 1.5} \\approx 5.42$ years. Keep $k$ exact until the last step; 2.71 forgets the factor 2.",
+    },
+    {
+      id: "apm-w1d5-q6",
+      type: "multiple-choice",
+      question:
+        "A 200 L tank holds brine with 30 g of salt. Brine containing 3 g/L flows in at 4 L/min, and the well-stirred mixture flows out at 4 L/min. Which problem gives the amount of salt $A(t)$, in grams?",
+      points: 1,
+      options: [
+        "$\\frac{dA}{dt} = 12 - \\frac{A}{50},\\quad A(0) = 30$",
+        "$\\frac{dA}{dt} = 12 - 4A,\\quad A(0) = 30$",
+        "$\\frac{dA}{dt} = 3 - \\frac{A}{200},\\quad A(0) = 30$",
+        "$\\frac{dA}{dt} = 12 - \\frac{A}{50},\\quad A(0) = 0$",
+      ],
+      correctAnswer: 0,
+      explanation:
+        "Rate in $= 3\\text{ g/L} \\times 4\\text{ L/min} = 12$ g/min. Rate out $= \\frac{A}{200}\\text{ g/L} \\times 4\\text{ L/min} = \\frac{A}{50}$ g/min. The tank starts with 30 g.",
+    },
+    {
+      id: "apm-w1d5-q7",
+      type: "multiple-choice",
+      question: "Solve $\\frac{dA}{dt} = 12 - \\frac{A}{50}$, $A(0) = 30$.",
+      points: 1,
+      options: [
+        "$A(t) = 600 - 570e^{-t/50}$",
+        "$A(t) = 600 + 570e^{-t/50}$",
+        "$A(t) = 600 - 570e^{t/50}$",
+        "$A(t) = 12 - 570e^{-t/50}$",
+      ],
+      correctAnswer: 0,
+      explanation:
+        "The equation is linear with $\\mu = e^{t/50}$: $Ae^{t/50} = 600e^{t/50} + c$, so $A = 600 + ce^{-t/50}$. $A(0) = 30$ gives $c = -570$.",
+    },
+    {
+      id: "apm-w1d5-q8",
+      type: "multiple-choice",
+      question: "In that tank, how much salt is there after a very long time?",
+      points: 1,
+      options: ["30 g", "200 g", "600 g", "The amount keeps growing"],
+      correctAnswer: 2,
+      explanation:
+        "As $t \\to \\infty$, $e^{-t/50} \\to 0$, so $A \\to 600$ g. That is 3 g/L × 200 L: the tank ends up at the inflow concentration.",
+    },
+    {
+      id: "apm-w1d5-q9",
+      type: "multiple-choice",
+      question:
+        "Suppose the mixture now flows out at only 2 L/min, while brine still flows in at 4 L/min. What is the rate at which salt flows out?",
+      points: 1,
+      options: [
+        "$\\frac{A}{100 + t}\\ \\text{g/min}$",
+        "$\\frac{A}{100}\\ \\text{g/min}$",
+        "$\\frac{A}{50}\\ \\text{g/min}$",
+        "$\\frac{A}{200 + 2t}\\ \\text{g/min}$",
+      ],
+      correctAnswer: 0,
+      explanation:
+        "The volume now grows: $V(t) = 200 + (4 - 2)t = 200 + 2t$. Rate out $= \\frac{A}{V} \\times 2 = \\frac{2A}{200 + 2t} = \\frac{A}{100 + t}$ g/min.",
+    },
+  ],
+}
+
+const apm2611Week1Day6Quiz: Assessment = {
+  id: "apm2611-week1-day6",
+  courseId: "10",
+  title: "Week 1 Day 6: Seasonal Growth and Doomsday",
+  description:
+    "Model seasonal growth, argue the maximum for every sign of k, and solve doomsday problems. 8 questions, 10 marks.",
+  type: "quiz",
+  timeLimit: 20,
+  createdAt: "2026-12-06T08:50:00Z",
+  questions: [
+    {
+      id: "apm-w1d6-q1",
+      type: "multiple-choice",
+      question:
+        "“The growth rate is proportional to a fraction $\\cos^2(\\pi t)\\,P$ of the population.” Which equation models this?",
+      points: 1,
+      options: [
+        "$\\frac{dP}{dt} = k\\cos^2(\\pi t)\\,P$",
+        "$\\frac{dP}{dt} = \\cos^2(\\pi t)\\,P$",
+        "$\\frac{dP}{dt} = k\\cos^2(\\pi t)$",
+        "$\\frac{dP}{dt} = kP + \\cos^2(\\pi t)$",
+      ],
+      correctAnswer: 0,
+      explanation:
+        "“Proportional to” needs a constant $k$, and the quantity is the fraction $\\cos^2(\\pi t)\\,P$. Leaving out $k$ loses marks.",
+    },
+    {
+      id: "apm-w1d6-q2",
+      type: "multiple-choice",
+      question: "Which of these is $\\int \\cos^2(\\pi t)\\,dt$?",
+      points: 1,
+      options: [
+        "$\\frac{t}{2} + \\frac{\\sin 2\\pi t}{4\\pi} + c$",
+        "$\\frac{t}{2} - \\frac{\\sin 2\\pi t}{4\\pi} + c$",
+        "$\\frac{t}{2} + \\frac{\\sin 2\\pi t}{2\\pi} + c$",
+        "$\\frac{\\sin^2 \\pi t}{\\pi} + c$",
+      ],
+      correctAnswer: 0,
+      explanation:
+        "The information sheet gives $\\int \\cos^2 kt\\,dt$; use it with $k = \\pi$. Check by differentiating: $\\frac{1}{2} + \\frac{\\cos 2\\pi t}{2} = \\cos^2 \\pi t$.",
+    },
+    {
+      id: "apm-w1d6-q3",
+      type: "multiple-choice",
+      question: "Solve $\\frac{dP}{dt} = k\\cos^2(\\pi t)\\,P$ with $P(0) = P_0 > 0$.",
+      points: 1,
+      options: [
+        "$P(t) = P_0\\exp\\left[k\\left(\\frac{t}{2} + \\frac{\\sin 2\\pi t}{4\\pi}\\right)\\right]$",
+        "$P(t) = P_0 + k\\left(\\frac{t}{2} + \\frac{\\sin 2\\pi t}{4\\pi}\\right)$",
+        "$P(t) = P_0\\exp\\left[\\frac{t}{2} + \\frac{\\sin 2\\pi t}{4\\pi}\\right]$",
+        "$P(t) = \\exp\\left[k\\left(\\frac{t}{2} + \\frac{\\sin 2\\pi t}{4\\pi}\\right)\\right] + P_0$",
+      ],
+      correctAnswer: 0,
+      explanation:
+        "Separate: $\\int \\frac{dP}{P} = k\\int \\cos^2(\\pi t)\\,dt$ gives $\\ln P = k\\left(\\frac{t}{2} + \\frac{\\sin 2\\pi t}{4\\pi}\\right) + c$. At $t = 0$ the bracket is $0$, so $e^c = P_0$.",
+    },
+    {
+      id: "apm-w1d6-q4",
+      type: "multiple-choice",
+      question: "Why does $g(t) = \\frac{t}{2} + \\frac{\\sin 2\\pi t}{4\\pi}$ never decrease?",
+      points: 1,
+      options: [
+        "Because $g'(t) = \\cos^2 \\pi t \\ge 0$",
+        "Because $\\sin 2\\pi t \\le 1$",
+        "Because $g(0) = 0$",
+        "Because $\\frac{t}{2}$ is positive",
+      ],
+      correctAnswer: 0,
+      explanation:
+        "$g'(t) = \\frac{1}{2} + \\frac{\\cos 2\\pi t}{2} = \\cos^2 \\pi t$, which is never negative. So $g$ never decreases, and $g(t) \\to \\infty$ as $t \\to \\infty$.",
+    },
+    {
+      id: "apm-w1d6-q5",
+      type: "matching",
+      question:
+        "For $P(t) = P_0e^{k\\,g(t)}$ with $g(t) = \\frac{t}{2} + \\frac{\\sin 2\\pi t}{4\\pi}$, match each sign of $k$ to what $P$ does and its maximum.",
+      points: 3,
+      matchPrompts: ["$k > 0$", "$k = 0$", "$k < 0$"],
+      options: [
+        "Decreases towards $0$; maximum $P_0$ at $t = 0$",
+        "Grows without bound; no maximum",
+        "Stays at $P_0$; maximum $P_0$",
+      ],
+      correctMatches: [1, 2, 0],
+      explanation:
+        "$g$ starts at $0$, never decreases and tends to $\\infty$. So $k\\,g(t) \\to \\infty$ when $k > 0$, stays $0$ when $k = 0$, and $\\to -\\infty$ when $k < 0$. The memo gives marks for each of the three cases.",
+    },
+    {
+      id: "apm-w1d6-q6",
+      type: "multiple-choice",
+      question:
+        "$\\frac{dP}{dt} = k\\cos(2\\pi t)\\,P$ with $P(0) = P_0$, and $P = 1.2P_0$ after 3 months ($t = \\frac{1}{4}$ year). What is the smallest value $P$ reaches?",
+      points: 1,
+      options: [
+        "$\\frac{P_0}{1.2} \\approx 0.83P_0\\ \\text{at}\\ t = \\frac{3}{4}, \\frac{7}{4}, \\frac{11}{4}, \\ldots$",
+        "$0.8P_0\\ \\text{at}\\ t = \\frac{3}{4}, \\frac{7}{4}, \\frac{11}{4}, \\ldots$",
+        "$P_0\\ \\text{at}\\ t = 0$",
+        "There is none: $P \\to 0$ as $t \\to \\infty$",
+      ],
+      correctAnswer: 0,
+      explanation:
+        "$P = P_0e^{k\\sin(2\\pi t)/(2\\pi)}$. $P(\\frac{1}{4}) = 1.2P_0$ gives $e^{k/(2\\pi)} = 1.2$, so $P = P_0(1.2)^{\\sin 2\\pi t}$. The minimum is when $\\sin 2\\pi t = -1$: $P = \\frac{P_0}{1.2}$, at $t = \\frac{3}{4} + n$.",
+    },
+    {
+      id: "apm-w1d6-q7",
+      type: "multiple-choice",
+      question: "Solve the doomsday model $\\frac{dP}{dt} = kP^2$, $P(0) = P_0$.",
+      points: 1,
+      options: [
+        "$P = \\frac{P_0}{1 - kP_0t}$",
+        "$P = \\frac{P_0}{1 + kP_0t}$",
+        "$P = \\frac{P_0}{1 - kt}$",
+        "$P = P_0e^{kt}$",
+      ],
+      correctAnswer: 0,
+      explanation:
+        "$\\int P^{-2}\\,dP = \\int k\\,dt$ gives $-\\frac{1}{P} = kt - \\frac{1}{P_0}$. Solving for $P$ gives $P = \\frac{P_0}{1 - kP_0t}$.",
+    },
+    {
+      id: "apm-w1d6-q8",
+      type: "multiple-choice",
+      question:
+        "Under $\\frac{dP}{dt} = kP^2$, $P(0) = 50$ and $P(3) = 100$. At what time $T$ does the population become infinite?",
+      points: 1,
+      options: ["$T = 3$", "$T = 6$", "$T = 9$", "$T = 12$"],
+      correctAnswer: 1,
+      explanation:
+        "$100 = \\frac{50}{1 - 150k}$ gives $1 - 150k = \\frac{1}{2}$, so $k = \\frac{1}{300}$. The denominator is $0$ at $T = \\frac{1}{kP_0} = \\frac{300}{50} = 6$. The solution only holds for $0 \\le t < 6$.",
+    },
+  ],
+}
+
+const apm2611Week1ReviewQuiz: Assessment = {
+  id: "apm2611-week1-review",
+  courseId: "10",
+  title: "Week 1 Review: Choose the Method",
+  description:
+    "Mixed questions from all of Week 1: pick the right method, then solve. Do it after Day 6, before the Week 1 check. 10 questions, 14 marks.",
+  type: "quiz",
+  timeLimit: 30,
+  createdAt: "2026-12-06T09:00:00Z",
+  questions: [
+    {
+      id: "apm-w1r-q1",
+      type: "matching",
+      question: "Match each equation to the method that solves it.",
+      points: 4,
+      matchPrompts: [
+        "$\\frac{dy}{dx} = (y^2 + 1)\\sin x$",
+        "$x\\frac{dy}{dx} + 2y = \\sin x$",
+        "$(2xy + 3)\\,dx + (x^2 + 4y)\\,dy = 0$",
+        "$\\frac{dy}{dx} + y = xy^3$",
+      ],
+      options: ["Exact", "Bernoulli", "Separable", "Linear"],
+      correctMatches: [2, 3, 0, 1],
+      explanation:
+        "$(y^2 + 1)\\sin x$ is $g(x)\\,h(y)$. $x\\frac{dy}{dx} + 2y = \\sin x$ has $y$ and $y'$ to the first power only. $(2xy + 3)\\,dx + (x^2 + 4y)\\,dy = 0$ has $\\frac{\\partial M}{\\partial y} = 2x = \\frac{\\partial N}{\\partial x}$. $\\frac{dy}{dx} + y = xy^3$ is Bernoulli with $n = 3$.",
+    },
+    {
+      id: "apm-w1r-q2",
+      type: "multi-select",
+      question: "Which of these equations are both separable and linear?",
+      points: 2,
+      options: [
+        "$\\frac{dy}{dx} = 3y$",
+        "$\\frac{dy}{dx} = xy + x$",
+        "$\\frac{dy}{dx} = y^2$",
+        "$\\frac{dy}{dx} + y = x$",
+        "$\\frac{dy}{dx} = x + y^2$",
+      ],
+      correctOptions: [0, 1],
+      explanation:
+        "$\\frac{dy}{dx} = 3y$ and $\\frac{dy}{dx} = x(y + 1)$ are linear and also split as $g(x)\\,h(y)$. $y^2$ is not linear, $\\frac{dy}{dx} + y = x$ does not separate, and $x + y^2$ is neither.",
+    },
+    {
+      id: "apm-w1r-q3",
+      type: "multiple-choice",
+      question: "Solve $\\frac{dy}{dx} = 2xy^2$, $y(0) = 1$, and give the interval of definition.",
+      points: 1,
+      options: [
+        "$y = \\frac{1}{1 - x^2}\\ \\text{on}\\ (-1, 1)$",
+        "$y = \\frac{1}{1 - x^2}\\ \\text{on}\\ (-\\infty, \\infty)$",
+        "$y = \\frac{1}{1 + x^2}\\ \\text{on}\\ (-\\infty, \\infty)$",
+        "$y = 1 - x^2\\ \\text{on}\\ (-1, 1)$",
+      ],
+      correctAnswer: 0,
+      explanation:
+        "$\\int y^{-2}\\,dy = \\int 2x\\,dx$ gives $-\\frac{1}{y} = x^2 + c$, and $y(0) = 1$ gives $c = -1$. So $y = \\frac{1}{1 - x^2}$, which is undefined at $x = \\pm 1$. The largest interval containing $0$ is $(-1, 1)$.",
+    },
+    {
+      id: "apm-w1r-q4",
+      type: "multiple-choice",
+      question: "Solve $x\\frac{dy}{dx} + y = 2x$, $y(1) = 3$, for $x > 0$.",
+      points: 1,
+      options: ["$y = x + \\frac{2}{x}$", "$y = x + 2$", "$y = x + \\frac{3}{x}$", "$y = 2x + \\frac{1}{x}$"],
+      correctAnswer: 0,
+      explanation:
+        "The left side is already $\\frac{d}{dx}[xy]$, so $xy = x^2 + c$ and $y = x + \\frac{c}{x}$. $y(1) = 3$ gives $c = 2$. Note that $y = x + 2$ and $y = 2x + \\frac{1}{x}$ also give $3$ at $x = 1$, but they do not satisfy the equation.",
+    },
+    {
+      id: "apm-w1r-q5",
+      type: "multiple-choice",
+      question: "Solve $(2x + y^2)\\,dx + (2xy + 1)\\,dy = 0$.",
+      points: 1,
+      options: ["$x^2 + xy^2 + y = c$", "$x^2 + xy^2 = c$", "$x^2 + 2xy^2 + y = c$", "$x^2 + xy^2 + y$"],
+      correctAnswer: 0,
+      explanation:
+        "$\\frac{\\partial M}{\\partial y} = 2y = \\frac{\\partial N}{\\partial x}$, so it is exact. $f = x^2 + xy^2 + g(y)$, and $\\frac{\\partial f}{\\partial y} = 2xy + g'(y) = 2xy + 1$ gives $g(y) = y$.",
+    },
+    {
+      id: "apm-w1r-q6",
+      type: "multiple-choice",
+      question: "With $u = y^{-3}$, what linear equation does $\\frac{dy}{dx} + 2y = 3y^4$ become?",
+      points: 1,
+      options: [
+        "$\\frac{du}{dx} - 6u = -9$",
+        "$\\frac{du}{dx} + 6u = 9$",
+        "$\\frac{du}{dx} - 6u = 9$",
+        "$\\frac{du}{dx} + 2u = 3$",
+      ],
+      correctAnswer: 0,
+      explanation:
+        "$n = 4$, $P = 2$ and $f = 3$. $\\frac{du}{dx} + (1 - n)P\\,u = (1 - n)f$ gives $\\frac{du}{dx} - 6u = -9$.",
+    },
+    {
+      id: "apm-w1r-q7",
+      type: "multiple-choice",
+      question: "A substance decays exponentially from 200 g to 150 g in 3 days. What is its half-life?",
+      points: 1,
+      options: ["6 days", "About 7.23 days", "About 10.43 days", "12 days"],
+      correctAnswer: 1,
+      explanation:
+        "$150 = 200e^{3k}$ gives $k = \\frac{1}{3}\\ln\\frac{3}{4} \\approx -0.0959$. Half-life $= \\frac{\\ln 2}{|k|} = \\frac{3\\ln 2}{\\ln(4/3)} \\approx 7.23$ days. 10.43 days is $\\frac{1}{|k|}$, which forgets the $\\ln 2$.",
+    },
+    {
+      id: "apm-w1r-q8",
+      type: "multiple-choice",
+      question:
+        "A 100 L tank holds pure water. Brine with 0.5 kg of salt per litre flows in at 2 L/min, and the mixture flows out at 2 L/min. How much salt is in the tank after 50 minutes?",
+      points: 1,
+      options: ["About 31.6 kg", "50 kg", "25 kg", "About 18.4 kg"],
+      correctAnswer: 0,
+      explanation:
+        "$\\frac{dA}{dt} = 1 - \\frac{A}{50}$ with $A(0) = 0$ gives $A = 50\\left(1 - e^{-t/50}\\right)$. At $t = 50$, $A = 50\\left(1 - e^{-1}\\right) \\approx 31.6$ kg.",
+    },
+    {
+      id: "apm-w1r-q9",
+      type: "multiple-choice",
+      question:
+        "Under the doomsday model $\\frac{dP}{dt} = kP^2$, a population doubles from $P_0$ in 5 years. When is doomsday?",
+      points: 1,
+      options: ["After 5 years", "After 7.5 years", "After 10 years", "After 15 years"],
+      correctAnswer: 2,
+      explanation:
+        "$2P_0 = \\frac{P_0}{1 - 5kP_0}$ gives $kP_0 = \\frac{1}{10}$, so $T = \\frac{1}{kP_0} = 10$ years. Under this model, doomsday always comes at twice the doubling time.",
+    },
+    {
+      id: "apm-w1r-q10",
+      type: "multiple-choice",
+      question:
+        "For $\\frac{dy}{dx} = \\sqrt{y - 1}$, at which initial condition does Theorem 1.2.1 not guarantee a unique solution?",
+      points: 1,
+      options: ["$y(0) = 1$", "$y(0) = 2$", "$y(1) = 5$", "$y(2) = 10$"],
+      correctAnswer: 0,
+      explanation:
+        "$\\frac{\\partial f}{\\partial y} = \\frac{1}{2\\sqrt{y - 1}}$ is not continuous at $y = 1$, so the theorem does not apply at $y(0) = 1$. At the other points $y > 1$, and both $f$ and $\\frac{\\partial f}{\\partial y}$ are continuous.",
+    },
+  ],
+}
+
+const apm2611Week1Quizzes: Assessment[] = [
+  apm2611Week1Day1Quiz,
+  apm2611Week1Day2Quiz,
+  apm2611Week1Day3Quiz,
+  apm2611Week1Day4Quiz,
+  apm2611Week1Day5Quiz,
+  apm2611Week1Day6Quiz,
+  apm2611Week1ReviewQuiz,
+]
+
 export const dummyAssessments: Assessment[] = [
   wordOfGodStudyQuiz,
   discipleshipStudyQuiz,
@@ -6605,6 +7500,7 @@ export const dummyAssessments: Assessment[] = [
   actsChapters22To28Quiz,
   booksOfTheBibleQuiz,
   grade4DataHandlingQuiz,
+  ...apm2611Week1Quizzes,
   {
     id: "pc-test-1",
     courseId: "6",
