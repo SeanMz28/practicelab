@@ -1,3 +1,5 @@
+import { apm2611Week1Notes } from "./apm2611-week1-notes"
+
 export interface User {
   id: string
   name: string
@@ -1505,6 +1507,7 @@ Memorize all **66 books of the Bible in order**: the 39 books of the Old Testame
     createdAt: "2026-10-24T10:00:00Z",
     updatedAt: "2026-10-24T10:00:00Z",
   },
+  ...apm2611Week1Notes,
 ]
 
 const wordOfGodStudyQuiz: Assessment = {

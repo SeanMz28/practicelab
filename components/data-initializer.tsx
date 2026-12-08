@@ -168,6 +168,24 @@ export function DataInitializer() {
 
         const deCourse = dummyCourses.find((c) => c.code === "APM2611")
         if (deCourse) {
+          const deNotes = dummyNotes.filter((note) => note.courseId === deCourse.id)
+          for (const note of deNotes) {
+            await ensureCourseWithNote({
+              course: {
+                name: deCourse.name,
+                code: deCourse.code,
+                description: deCourse.description,
+                color: deCourse.color,
+              },
+              note: {
+                title: note.title,
+                content: note.content,
+                createdAt: note.createdAt,
+                updatedAt: note.updatedAt,
+              },
+            })
+          }
+
           const deQuizzes = dummyAssessments.filter((a) => a.courseId === deCourse.id)
           for (const quiz of deQuizzes) {
             await ensureCourseWithAssessment({
