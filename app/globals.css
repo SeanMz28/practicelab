@@ -125,3 +125,19 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Tutor equation editor (MathLive, components/tutor/math-field-editor.tsx). Its menu and virtual
+   keyboard would open outside the quiz dialog, so their buttons are hidden; the panel has its own
+   symbol buttons instead. */
+math-field.math-editor-field {
+  display: block;
+  width: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+}
+math-field.math-editor-field::part(menu-toggle),
+math-field.math-editor-field::part(virtual-keyboard-toggle) {
+  display: none;
+}

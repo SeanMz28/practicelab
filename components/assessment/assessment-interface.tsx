@@ -30,6 +30,7 @@ import type { Doc, Id } from "@/convex/_generated/dataModel"
 import { QuizLeaderboard } from "@/components/assessment/quiz-leaderboard"
 import { AssessmentDataDisplay } from "@/components/assessment/data-display"
 import { MatchingQuestion } from "@/components/assessment/matching-question"
+import { MathText } from "@/components/assessment/math-text"
 import { ReorderableListQuestion } from "@/components/assessment/reorderable-list-question"
 import {
   Dialog,
@@ -643,7 +644,7 @@ export function AssessmentInterface({ assessment, course }: AssessmentInterfaceP
       <Card className="mb-6">
         <CardHeader>
           <div className="flex items-start justify-between gap-4">
-            <CardTitle className="text-lg font-medium leading-relaxed">{question.question}</CardTitle>
+            <CardTitle className="text-lg font-medium leading-relaxed"><MathText text={question.question} /></CardTitle>
             <span className="text-sm font-semibold text-muted-foreground shrink-0">{question.points} pts</span>
           </div>
           <div className="flex gap-2 mt-2">
@@ -708,7 +709,7 @@ export function AssessmentInterface({ assessment, course }: AssessmentInterfaceP
                       >
                         <RadioGroupItem value={originalIndex.toString()} id={id} />
                         <Label htmlFor={id} className="flex-1 cursor-pointer">
-                          {option}
+                          <MathText text={option} />
                         </Label>
                       </div>
                     )
@@ -780,7 +781,7 @@ export function AssessmentInterface({ assessment, course }: AssessmentInterfaceP
                         >
                           {isSelected && <Check className="h-4 w-4" />}
                         </span>
-                        <span className="text-sm leading-snug">{options[originalIndex]}</span>
+                        <span className="text-sm leading-snug"><MathText text={options[originalIndex]} /></span>
                       </button>
                     )
                   })}

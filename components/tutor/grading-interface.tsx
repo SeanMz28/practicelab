@@ -14,6 +14,7 @@ import { useQuery, useMutation, useConvex } from "convex/react"
 import { api } from "@/convex/_generated/api"
 import type { Id } from "@/convex/_generated/dataModel"
 import { downloadFromUrl } from "@/lib/download-file"
+import { MathText } from "@/components/assessment/math-text"
 
 interface GradingInterfaceProps {
   attemptId: string
@@ -154,7 +155,7 @@ export function GradingInterface({ attemptId }: GradingInterfaceProps) {
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1">
                     <CardTitle className="text-lg mb-2">
-                      Question {index + 1}: {question.question}
+                      Question {index + 1}: <MathText text={question.question} />
                     </CardTitle>
                     <div className="flex items-center gap-2">
                       {question.type === "multiple-choice" && (
@@ -221,7 +222,7 @@ export function GradingInterface({ attemptId }: GradingInterfaceProps) {
                           }`}
                         >
                           <div className="flex items-center justify-between">
-                            <span>{option}</span>
+                            <span><MathText text={option} /></span>
                             {answer.value === optIndex && (
                               <>
                                 {answer.isCorrect ? (
@@ -239,7 +240,7 @@ export function GradingInterface({ attemptId }: GradingInterfaceProps) {
                       ))}
                       {question.explanation && (
                         <p className="text-sm text-muted-foreground mt-2">
-                          <strong>Explanation:</strong> {question.explanation}
+                          <strong>Explanation:</strong> <MathText text={question.explanation} />
                         </p>
                       )}
                     </div>
@@ -269,7 +270,7 @@ export function GradingInterface({ attemptId }: GradingInterfaceProps) {
                               }`}
                             >
                               <div className="flex items-center justify-between">
-                                <span>{option}</span>
+                                <span><MathText text={option} /></span>
                                 {isPicked &&
                                   (isCorrectOption ? (
                                     <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" />
@@ -285,7 +286,7 @@ export function GradingInterface({ attemptId }: GradingInterfaceProps) {
                         })}
                         {question.explanation && (
                           <p className="text-sm text-muted-foreground mt-2">
-                            <strong>Explanation:</strong> {question.explanation}
+                            <strong>Explanation:</strong> <MathText text={question.explanation} />
                           </p>
                         )}
                       </div>
@@ -308,17 +309,17 @@ export function GradingInterface({ attemptId }: GradingInterfaceProps) {
                                 isMatch ? "border-green-500 bg-green-50 dark:bg-green-500/10" : "border-red-500 bg-red-50 dark:bg-red-500/10"
                               }`}
                             >
-                              <span className="font-medium">{prompt}</span>
+                              <span className="font-medium"><MathText text={prompt} /></span>
                               <div className="flex flex-wrap items-center gap-2">
                                 {isMatch ? (
                                   <CheckCircle className="w-4 h-4 shrink-0 text-green-600 dark:text-green-400" />
                                 ) : (
                                   <XCircle className="w-4 h-4 shrink-0 text-red-600 dark:text-red-400" />
                                 )}
-                                <span>{chosenText ?? "Not answered"}</span>
+                                <span>{chosenText !== undefined ? <MathText text={chosenText} /> : "Not answered"}</span>
                                 {!isMatch && correctIndex !== undefined && (
                                   <span className="text-xs text-green-700 dark:text-green-400 font-medium">
-                                    Correct: {question.options?.[correctIndex]}
+                                    Correct: <MathText text={question.options?.[correctIndex] ?? ""} />
                                   </span>
                                 )}
                               </div>

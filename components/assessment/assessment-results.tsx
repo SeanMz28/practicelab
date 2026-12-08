@@ -11,6 +11,7 @@ import type { Id } from "@/convex/_generated/dataModel"
 import { downloadFromUrl } from "@/lib/download-file"
 import { QuizLeaderboard } from "@/components/assessment/quiz-leaderboard"
 import { AssessmentDataDisplay } from "@/components/assessment/data-display"
+import { MathText } from "@/components/assessment/math-text"
 import { ResultsPageLoading } from "@/components/loading/loading-states"
 
 interface AssessmentResultsProps {
@@ -178,7 +179,7 @@ export function AssessmentResults({ courseId, assessmentId, attemptId }: Assessm
                     </div>
                     <div className="flex-1">
                       <CardTitle className="text-lg mb-2">
-                        Question {qIndex + 1}: {question.question}
+                        Question {qIndex + 1}: <MathText text={question.question} />
                       </CardTitle>
                       <div className="flex items-center gap-2">
                         {question.type === "multiple-choice" && (
@@ -254,7 +255,7 @@ export function AssessmentResults({ courseId, assessmentId, attemptId }: Assessm
                           <div className="flex items-center gap-2">
                             {isCorrectAnswer && <CheckCircle2 className="w-4 h-4 text-green-600 dark:text-green-400" />}
                             {isUserAnswer && !isCorrectAnswer && <XCircle className="w-4 h-4 text-red-600 dark:text-red-400" />}
-                            <span className={isCorrectAnswer ? "font-semibold" : ""}>{option}</span>
+                            <span className={isCorrectAnswer ? "font-semibold" : ""}><MathText text={option} /></span>
                             {isUserAnswer && <span className="ml-auto text-xs text-muted-foreground">Your answer</span>}
                             {isCorrectAnswer && (
                               <span className="ml-auto text-xs text-green-600 dark:text-green-400 font-medium">Correct answer</span>
@@ -290,7 +291,7 @@ export function AssessmentResults({ courseId, assessmentId, attemptId }: Assessm
                             <div className="flex items-center gap-2">
                               {isCorrectAnswer && isUserAnswer && <CheckCircle2 className="w-4 h-4 text-green-600 dark:text-green-400" />}
                               {isUserAnswer && !isCorrectAnswer && <XCircle className="w-4 h-4 text-red-600 dark:text-red-400" />}
-                              <span className={isCorrectAnswer ? "font-semibold" : ""}>{option}</span>
+                              <span className={isCorrectAnswer ? "font-semibold" : ""}><MathText text={option} /></span>
                               {isUserAnswer && isCorrectAnswer && (
                                 <span className="ml-auto text-xs text-green-600 dark:text-green-400 font-medium">Your pick · Correct</span>
                               )}
@@ -324,17 +325,17 @@ export function AssessmentResults({ courseId, assessmentId, attemptId }: Assessm
                               isMatch ? "border-green-500 bg-green-50 dark:bg-green-500/10" : "border-red-500 bg-red-50 dark:bg-red-500/10"
                             }`}
                           >
-                            <span className="font-medium">{prompt}</span>
+                            <span className="font-medium"><MathText text={prompt} /></span>
                             <div className="flex flex-wrap items-center gap-2">
                               {isMatch ? (
                                 <CheckCircle2 className="w-4 h-4 shrink-0 text-green-600 dark:text-green-400" />
                               ) : (
                                 <XCircle className="w-4 h-4 shrink-0 text-red-600 dark:text-red-400" />
                               )}
-                              <span>{chosenText ?? "Not answered"}</span>
+                              <span>{chosenText !== undefined ? <MathText text={chosenText} /> : "Not answered"}</span>
                               {!isMatch && correctIndex !== undefined && (
                                 <span className="text-xs text-green-700 dark:text-green-400 font-medium">
-                                  Correct: {question.options?.[correctIndex]}
+                                  Correct: <MathText text={question.options?.[correctIndex] ?? ""} />
                                 </span>
                               )}
                             </div>
@@ -468,7 +469,7 @@ export function AssessmentResults({ courseId, assessmentId, attemptId }: Assessm
                     question.type === "matching") && (
                   <div className="bg-muted/50 p-4 rounded-lg">
                     <p className="text-sm font-semibold mb-1">Explanation:</p>
-                    <p className="text-sm text-muted-foreground">{question.explanation}</p>
+                    <p className="text-sm text-muted-foreground"><MathText text={question.explanation} /></p>
                   </div>
                 )}
 

@@ -5,6 +5,7 @@ import type React from "react"
 import { useRef, useState } from "react"
 import { GripVertical, X } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { MathText, mathToPlain } from "@/components/assessment/math-text"
 
 const DRAG_THRESHOLD_PX = 5
 
@@ -197,7 +198,7 @@ export function MatchingQuestion({ prompts, options, optionOrder, value, onChang
             {bankOptions.map((optionIndex) => (
               <button key={optionIndex} type="button" className={chipClassName(optionIndex)} {...chipProps(optionIndex)}>
                 <GripVertical className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                {options[optionIndex]}
+                <MathText text={options[optionIndex]} />
               </button>
             ))}
           </div>
@@ -225,7 +226,7 @@ export function MatchingQuestion({ prompts, options, optionOrder, value, onChang
                 {...chipProps(placements[fieldIndex])}
               >
                 <GripVertical className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                {options[placements[fieldIndex]]}
+                <MathText text={options[placements[fieldIndex]]} />
               </button>
             )}
           </MatchingField>
@@ -238,7 +239,7 @@ export function MatchingQuestion({ prompts, options, optionOrder, value, onChang
           style={{ left: drag.x, top: drag.y, width: drag.width, transform: "translate(-50%, -50%) rotate(-2deg)" }}
         >
           <GripVertical className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-          {options[drag.optionIndex]}
+          <MathText text={options[drag.optionIndex]} />
         </div>
       )}
     </div>
@@ -268,12 +269,12 @@ function MatchingField({
   const removeTap = useTap(onRemove)
   return (
     <div className="grid items-center gap-2 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-4">
-      <p className="font-medium">{prompt}</p>
+      <p className="font-medium"><MathText text={prompt} /></p>
       <div
         data-drop-target={dropTarget}
         role="button"
         tabIndex={isSelecting ? 0 : -1}
-        aria-label={`Field for ${prompt}${placedText ? `, contains ${placedText}` : ", empty"}`}
+        aria-label={`Field for ${mathToPlain(prompt)}${placedText ? `, contains ${mathToPlain(placedText)}` : ", empty"}`}
         {...fieldTap}
         onKeyDown={(event) => {
           if (event.target !== event.currentTarget) return

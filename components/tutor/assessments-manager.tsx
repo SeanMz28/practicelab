@@ -22,6 +22,8 @@ import { api } from "@/convex/_generated/api"
 import type { Doc, Id } from "@/convex/_generated/dataModel"
 import { LockStatusBadge } from "@/components/access/lock-status-badge"
 import { cn } from "@/lib/utils"
+import { MathText } from "@/components/assessment/math-text"
+import { MathInput, MathTextarea } from "@/components/tutor/math-fields"
 
 type Question = Doc<"assessments">["questions"][number]
 type AssessmentWithAccess = Doc<"assessments"> & { passwordProtected: boolean }
@@ -91,7 +93,7 @@ function MultiSelectOptionsEditor({
             >
               {isCorrect && <Check className="h-4 w-4" />}
             </button>
-            <Input
+            <MathInput
               placeholder={`Option ${index + 1}`}
               value={option}
               onChange={(e) => updateOption(index, e.target.value)}
@@ -199,7 +201,7 @@ function MatchingPairsEditor({
         </p>
         {prompts.map((prompt, index) => (
           <div key={index} className="flex items-center gap-2">
-            <Input
+            <MathInput
               placeholder={`Field ${index + 1}, e.g. Babylon`}
               value={prompt}
               onChange={(e) =>
@@ -209,7 +211,7 @@ function MatchingPairsEditor({
             <span className="text-muted-foreground" aria-hidden="true">
               →
             </span>
-            <Input
+            <MathInput
               placeholder="Correct answer, e.g. Head of gold"
               value={answers[index]}
               onChange={(e) =>
@@ -246,7 +248,7 @@ function MatchingPairsEditor({
       </div>
       <div>
         <Label>Extra Answers (Optional)</Label>
-        <Textarea
+        <MathTextarea
           className="min-h-20"
           placeholder={"Assyria\nEgypt"}
           value={distractors.join("\n")}
@@ -818,7 +820,7 @@ export function AssessmentsManager({ courseId }: AssessmentsManagerProps) {
                             </div>
                             <div>
                               <Label>Question</Label>
-                              <Textarea
+                              <MathTextarea
                                 value={questionDraft.question || ""}
                                 onChange={(e) =>
                                   setQuestionDraft({ ...questionDraft, question: e.target.value })
@@ -833,7 +835,7 @@ export function AssessmentsManager({ courseId }: AssessmentsManagerProps) {
                                     {(questionDraft.options ?? ["", "", "", ""]).map((opt, i) => (
                                       <div key={i} className="flex items-center gap-2">
                                         <span className="text-sm w-6">{String.fromCharCode(65 + i)}.</span>
-                                        <Input
+                                        <MathInput
                                           placeholder={`Option ${i + 1}`}
                                           value={opt}
                                           onChange={(e) => updateDraftOption(i, e.target.value)}
@@ -867,7 +869,7 @@ export function AssessmentsManager({ courseId }: AssessmentsManagerProps) {
                                 </div>
                                 <div>
                                   <Label>Explanation (Optional)</Label>
-                                  <Textarea
+                                  <MathTextarea
                                     value={questionDraft.explanation ?? ""}
                                     onChange={(e) =>
                                       setQuestionDraft({ ...questionDraft, explanation: e.target.value })
@@ -956,7 +958,7 @@ export function AssessmentsManager({ courseId }: AssessmentsManagerProps) {
                                 />
                                 <div>
                                   <Label>Explanation (Optional)</Label>
-                                  <Textarea
+                                  <MathTextarea
                                     value={questionDraft.explanation ?? ""}
                                     onChange={(e) =>
                                       setQuestionDraft({ ...questionDraft, explanation: e.target.value })
@@ -973,7 +975,7 @@ export function AssessmentsManager({ courseId }: AssessmentsManagerProps) {
                                 />
                                 <div>
                                   <Label>Explanation (Optional)</Label>
-                                  <Textarea
+                                  <MathTextarea
                                     value={questionDraft.explanation ?? ""}
                                     onChange={(e) =>
                                       setQuestionDraft({ ...questionDraft, explanation: e.target.value })
@@ -1019,7 +1021,7 @@ export function AssessmentsManager({ courseId }: AssessmentsManagerProps) {
                                 <span className="text-xs bg-blue-100 dark:bg-blue-500/15 text-blue-700 dark:text-blue-400 px-2 py-1 rounded">{q.type}</span>
                                 <span className="text-xs text-muted-foreground">{q.points} points</span>
                               </div>
-                              <p className="text-sm whitespace-pre-wrap">{q.question}</p>
+                              <p className="text-sm whitespace-pre-wrap"><MathText text={q.question} /></p>
                               {q.type === "multiple-choice" && (
                                 <div className="mt-2 space-y-1">
                                   {q.options?.map((opt, i) => (
@@ -1182,7 +1184,7 @@ export function AssessmentsManager({ courseId }: AssessmentsManagerProps) {
 
                     <div>
                       <Label htmlFor="question-text">Question</Label>
-                      <Textarea
+                      <MathTextarea
                         id="question-text"
                         placeholder="Enter your question"
                         value={currentQuestion.question}
@@ -1198,7 +1200,7 @@ export function AssessmentsManager({ courseId }: AssessmentsManagerProps) {
                             {currentQuestion.options?.map((opt, i) => (
                               <div key={i} className="flex items-center gap-2">
                                 <span className="text-sm w-6">{String.fromCharCode(65 + i)}.</span>
-                                <Input
+                                <MathInput
                                   placeholder={`Option ${i + 1}`}
                                   value={opt}
                                   onChange={(e) => updateOption(i, e.target.value)}
@@ -1229,7 +1231,7 @@ export function AssessmentsManager({ courseId }: AssessmentsManagerProps) {
                         </div>
                         <div>
                           <Label htmlFor="explanation">Explanation (Optional)</Label>
-                          <Textarea
+                          <MathTextarea
                             id="explanation"
                             placeholder="Explain the correct answer"
                             value={currentQuestion.explanation || ""}
@@ -1322,7 +1324,7 @@ export function AssessmentsManager({ courseId }: AssessmentsManagerProps) {
                         />
                         <div>
                           <Label htmlFor="multi-select-explanation">Explanation (Optional)</Label>
-                          <Textarea
+                          <MathTextarea
                             id="multi-select-explanation"
                             placeholder="Explain the correct answers"
                             value={currentQuestion.explanation || ""}
@@ -1339,7 +1341,7 @@ export function AssessmentsManager({ courseId }: AssessmentsManagerProps) {
                         />
                         <div>
                           <Label htmlFor="matching-explanation">Explanation (Optional)</Label>
-                          <Textarea
+                          <MathTextarea
                             id="matching-explanation"
                             placeholder="Explain the correct matches"
                             value={currentQuestion.explanation || ""}
