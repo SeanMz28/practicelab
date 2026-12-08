@@ -5,7 +5,13 @@ import type { Note } from "./dummy-data"
 // ~~~answer blocks fold a worked answer under "Show answer". Rows of a multi-line block end in \\[10pt]
 // so fractions on neighbouring rows do not touch. Every answer was checked by substitution.
 
-const day1 = String.raw`These notes go with Part 1 of Week 1 (Zill & Wright 2.2). Each part gives the method, a fully worked exam-style example and the traps that cost marks. Answers to the odd-numbered textbook exercises are at the back of Zill & Wright.
+const day1 = String.raw`**Video resources**
+
+- [Separable First-Order Differential Equations](https://www.youtube.com/watch?v=lbAX_LDjV5o) (Professor Dave Explains)
+- [Separable Differential Equation (introduction & example)](https://www.youtube.com/watch?v=aS-IBd3wffo) (blackpenredpen)
+- [Separable First Order Differential Equations - Basic Introduction](https://www.youtube.com/watch?v=C7nuJcJriWM) (The Organic Chemistry Tutor)
+
+These notes go with Part 1 of Week 1 (Zill & Wright 2.2). Each part gives the method, a fully worked exam-style example and the traps that cost marks. Answers to the odd-numbered textbook exercises are at the back of Zill & Wright.
 
 An equation is **separable** when its right-hand side splits into a function of $x$ times a function of $y$:
 

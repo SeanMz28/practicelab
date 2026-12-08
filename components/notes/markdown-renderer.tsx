@@ -66,11 +66,19 @@ const components: Components = {
       </code>
     )
   },
-  a: ({ children, href }) => (
-    <a href={href} className="text-primary hover:underline font-medium">
-      {children}
-    </a>
-  ),
+  // Links to other sites (such as videos) open in a new tab, so the note stays open.
+  a: ({ children, href }) => {
+    const external = /^https?:\/\//.test(href ?? "")
+    return (
+      <a
+        href={href}
+        className="text-primary hover:underline font-medium"
+        {...(external && { target: "_blank", rel: "noopener noreferrer" })}
+      >
+        {children}
+      </a>
+    )
+  },
   hr: () => <hr className="my-8 border-border" />,
 }
 

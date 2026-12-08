@@ -38,7 +38,12 @@ export function noteToPrintHtml(title: string, content: string) {
       details { border: 1px solid #d1d5db; border-radius: 8px; padding: 4px 16px; margin: 16px 0; }
       summary { font-weight: 600; color: #1e40af; padding: 4px 0; }
       .note-math-display { margin: 16px 0; }
-      @media print { body { margin: 0; padding: 20px; } details { break-inside: avoid; } }
+      a { color: #1e40af; }
+      @media print {
+        body { margin: 0; padding: 20px; }
+        details { break-inside: avoid; }
+        a[href^="http"]::after { content: " (" attr(href) ")"; color: #4b5563; font-size: 0.85em; word-break: break-all; }
+      }
     </style>
   </head>
   <body>
