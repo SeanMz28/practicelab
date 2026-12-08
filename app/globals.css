@@ -141,3 +141,11 @@ math-field.math-editor-field::part(menu-toggle),
 math-field.math-editor-field::part(virtual-keyboard-toggle) {
   display: none;
 }
+
+/* Equations on their own line in notes (components/notes/markdown-renderer.tsx). On phones they are
+   set a little smaller than KaTeX's default 1.21em so most fit; a wider one scrolls sideways. */
+@media (max-width: 640px) {
+  .note-math-display .katex {
+    font-size: 1.02em;
+  }
+}

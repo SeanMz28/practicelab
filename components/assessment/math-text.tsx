@@ -84,11 +84,23 @@ const renderCache = new Map<string, string>()
  * `displayStyle` sets fractions and integrals full size, still inline.
  */
 export function renderTex(tex: string, displayStyle = false) {
-  const key = `${displayStyle ? "D" : "T"}${tex}`
+  return cachedRender(`${displayStyle ? "D" : "T"}${tex}`, displayStyle ? `\\displaystyle ${tex}` : tex, false)
+}
+
+/** KaTeX HTML for an equation on its own line, centred (a $$…$$ block in notes). */
+export function renderBlockTex(tex: string) {
+  return cachedRender(`B${tex}`, tex, true)
+}
+
+function cachedRender(key: string, source: string, displayMode: boolean) {
   let html = renderCache.get(key)
   if (html === undefined) {
-    const source = displayStyle ? `\\displaystyle ${tex}` : tex
-    html = katex.renderToString(source, { throwOnError: false, strict: "ignore", macros: { ...KATEX_MACROS } })
+    html = katex.renderToString(source, {
+      displayMode,
+      throwOnError: false,
+      strict: "ignore",
+      macros: { ...KATEX_MACROS },
+    })
     if (renderCache.size > 1000) renderCache.clear()
     renderCache.set(key, html)
   }

@@ -138,8 +138,14 @@ function Preview({ value, multiline }: { value: string; multiline?: boolean }) {
   )
 }
 
-/** A Textarea with an equation editor. Equations are stored in the text as $LaTeX$. */
-export function MathTextarea(props: React.ComponentProps<typeof Textarea>) {
+/**
+ * A Textarea with an equation editor. Equations are stored in the text as $LaTeX$. Pass
+ * showPreview={false} where the form already previews the text another way (such as notes).
+ */
+export function MathTextarea({
+  showPreview = true,
+  ...props
+}: React.ComponentProps<typeof Textarea> & { showPreview?: boolean }) {
   const { fieldRef, open, isOpen, editor } = useEquationEditing()
   return (
     <div className="space-y-2">
@@ -151,7 +157,7 @@ export function MathTextarea(props: React.ComponentProps<typeof Textarea>) {
         </div>
       )}
       {editor}
-      <Preview value={String(props.value ?? "")} multiline />
+      {showPreview && <Preview value={String(props.value ?? "")} multiline />}
     </div>
   )
 }

@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
+import { MathTextarea } from "@/components/tutor/math-fields"
 import {
   Dialog,
   DialogContent,
@@ -17,6 +17,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Plus, Pencil, Trash2, FileText, Download } from "lucide-react"
 import { MarkdownRenderer } from "@/components/notes/markdown-renderer"
+import { printNote } from "@/components/notes/print-note"
 import { useQuery, useMutation } from "convex/react"
 import { api } from "@/convex/_generated/api"
 import type { Doc, Id } from "@/convex/_generated/dataModel"
@@ -101,40 +102,7 @@ export function NotesManager({ courseId }: NotesManagerProps) {
     })
   }
 
-  const downloadAsPdf = async (note: Doc<"notes">) => {
-    const printWindow = window.open("", "_blank")
-    if (!printWindow) return
-
-    printWindow.document.write(`
-      <!DOCTYPE html>
-      <html>
-        <head>
-          <title>${note.title}</title>
-          <style>
-            body { font-family: system-ui, -apple-system, sans-serif; max-width: 800px; margin: 40px auto; padding: 20px; line-height: 1.6; }
-            h1, h2, h3 { color: #1e40af; margin-top: 24px; }
-            h1 { font-size: 32px; border-bottom: 2px solid #1e40af; padding-bottom: 8px; }
-            h2 { font-size: 24px; }
-            h3 { font-size: 20px; }
-            code { background: #f3f4f6; padding: 2px 6px; border-radius: 4px; font-family: monospace; }
-            pre { background: #1e293b; color: #e2e8f0; padding: 16px; border-radius: 8px; overflow-x: auto; }
-            pre code { background: none; padding: 0; color: inherit; }
-            @media print { body { margin: 0; padding: 20px; } }
-          </style>
-        </head>
-        <body>
-          <div id="content"></div>
-          <script type="module">
-            import { marked } from 'https://cdn.jsdelivr.net/npm/marked@11.1.1/+esm';
-            const content = ${JSON.stringify(note.content)};
-            document.getElementById('content').innerHTML = marked.parse(content);
-            setTimeout(() => { window.print(); window.close(); }, 500);
-          </script>
-        </body>
-      </html>
-    `)
-    printWindow.document.close()
-  }
+  const downloadAsPdf = (note: Doc<"notes">) => printNote(note.title, note.content)
 
   return (
     <div>
@@ -234,7 +202,8 @@ export function NotesManager({ courseId }: NotesManagerProps) {
                 <TabsContent value="edit" className="mt-4">
                   <div>
                     <Label htmlFor="note-content">Content (Markdown)</Label>
-                    <Textarea
+                    <MathTextarea
+                      showPreview={false}
                       id="note-content"
                       placeholder="# Heading"
                       value={formData.content}
@@ -242,7 +211,7 @@ export function NotesManager({ courseId }: NotesManagerProps) {
                       className="min-h-[400px] font-mono"
                     />
                     <p className="text-xs text-muted-foreground mt-2">
-                      Supports markdown formatting: headings, lists, code blocks, bold, italic, and more
+                      Supports markdown formatting: headings, lists, code blocks, bold, italic, and more. Use Equation for maths ($…$ in a sentence, or a $$ … $$ block on its own line), and put a worked answer in a ~~~answer block to show it under "Show answer".
                     </p>
                   </div>
                 </TabsContent>

@@ -75,7 +75,7 @@ function UnlockedNote({ noteId, course }: { noteId: Id<"notes">; course: Doc<"co
           Back to {course.code}
         </Button>
       </Link>
-      <div className="bg-card rounded-lg border p-8">
+      <div className="bg-card rounded-lg border p-4 sm:p-8">
         <div className="mb-6 pb-6 border-b">
           <h1 className="text-3xl font-bold mb-3">{note.title}</h1>
           <div className="flex items-center gap-4 text-sm text-muted-foreground">
