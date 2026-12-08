@@ -1,11 +1,11 @@
 import type { Note } from "./dummy-data"
 
-// APM2611 Differential Equations: Week 1 study notes, one per study day, to read before each day's quiz.
+// APM2611 Differential Equations: Week 1 study notes, one per part, to read before each part's quiz.
 // Written with String.raw so LaTeX backslashes stay as typed. Equations are $…$ and $$…$$ blocks;
 // ~~~answer blocks fold a worked answer under "Show answer". Rows of a multi-line block end in \\[10pt]
 // so fractions on neighbouring rows do not touch. Every answer was checked by substitution.
 
-const day1 = String.raw`These notes go with Day 1 of Week 1 (Zill & Wright 2.2). Each day gives the method, a fully worked exam-style example and the traps that cost marks. Answers to the odd-numbered textbook exercises are at the back of Zill & Wright.
+const day1 = String.raw`These notes go with Part 1 of Week 1 (Zill & Wright 2.2). Each part gives the method, a fully worked exam-style example and the traps that cost marks. Answers to the odd-numbered textbook exercises are at the back of Zill & Wright.
 
 An equation is **separable** when its right-hand side splits into a function of $x$ times a function of $y$:
 
@@ -109,10 +109,10 @@ $$
 $C = 0$ gives back $y = 1$.
 ~~~
 
-When you have worked through these notes, take the Week 1 Day 1 quiz.
+When you have worked through these notes, take the Week 1 Part 1 quiz.
 `
 
-const day2 = String.raw`These notes go with Day 2 of Week 1 (Zill & Wright 2.3).
+const day2 = String.raw`These notes go with Part 2 of Week 1 (Zill & Wright 2.3).
 
 An equation is **linear** when $y$ and $y'$ appear only to the first power and are never multiplied together:
 
@@ -213,10 +213,10 @@ y &= x + \frac{c}{x^2}, \qquad x \in (0, \infty)
 $$
 ~~~
 
-When you have worked through these notes, take the Week 1 Day 2 quiz.
+When you have worked through these notes, take the Week 1 Part 2 quiz.
 `
 
-const day3 = String.raw`These notes go with Day 3 of Week 1 (Zill & Wright 2.4).
+const day3 = String.raw`These notes go with Part 3 of Week 1 (Zill & Wright 2.4).
 
 An equation written as $M\,dx + N\,dy = 0$ is **exact** when the two cross-derivatives match. The test and the method are on the information sheet:
 
@@ -340,10 +340,10 @@ $$
 $$
 ~~~
 
-When you have worked through these notes, take the Week 1 Day 3 quiz.
+When you have worked through these notes, take the Week 1 Part 3 quiz.
 `
 
-const day4 = String.raw`These notes go with Day 4 of Week 1 (Zill & Wright 2.5).
+const day4 = String.raw`These notes go with Part 4 of Week 1 (Zill & Wright 2.5).
 
 A **Bernoulli equation** looks linear except for a power of $y$ on the right. The substitution $u = y^{1-n}$ turns it into a linear equation in $u$. Both are on the information sheet:
 
@@ -357,7 +357,7 @@ $$
 2. State that $y = 0$ is a solution (for $n > 0$). The substitution loses it, and the memo gives a mark for saying so.
 3. For $y \ne 0$, set $u = y^{1-n}$. Write $y$ in terms of $u$ and find $\frac{dy}{dx}$ with the chain rule.
 4. Substitute into the equation, then multiply through to clear the powers of $u$. The result is linear in $u$.
-5. Solve the linear equation by the Day 2 method, then substitute back to get $y$.
+5. Solve the linear equation by the Part 2 method, then substitute back to get $y$.
 6. Give the full answer: the family from step 5 *and* $y = 0$.
 
 The linear equation always comes out in this form. Use it to check your answer, but show the chain-rule working when the question says "show that".
@@ -483,12 +483,12 @@ y^3 = \frac{x^3}{3\sin x + c} \qquad\text{and}\qquad y = 0
 $$
 ~~~
 
-When you have worked through these notes, take the Week 1 Day 4 quiz.
+When you have worked through these notes, take the Week 1 Part 4 quiz.
 `
 
-const day5 = String.raw`These notes go with Day 5 of Week 1 (Zill & Wright 3.1).
+const day5 = String.raw`These notes go with Part 5 of Week 1 (Zill & Wright 3.1).
 
-Every paper has a modelling question worth 10–16 marks. The steps are always the same: build the differential equation from the words, solve it by the Day 1 or Day 2 method, then answer the question actually asked (a time, a value or a maximum).
+Every paper has a modelling question worth 10–16 marks. The steps are always the same: build the differential equation from the words, solve it by the Part 1 or Part 2 method, then answer the question actually asked (a time, a value or a maximum).
 
 ## Exponential growth and decay
 
@@ -588,10 +588,10 @@ t &= \frac{\ln 3}{k} = \frac{5\ln 3}{\ln 2} \approx 7.92\ \text{years}
 $$
 ~~~
 
-When you have worked through these notes, take the Week 1 Day 5 quiz.
+When you have worked through these notes, take the Week 1 Part 5 quiz.
 `
 
-const day6 = String.raw`These notes go with Day 6 of Week 1 (Zill & Wright 3.1–3.2).
+const day6 = String.raw`These notes go with Part 6 of Week 1 (Zill & Wright 3.1–3.2).
 
 The seasonal-growth question has been worth 13–16 marks in five papers. It is separable. Most of the marks are in the last step: arguing what the maximum is for every possible sign of $k$.
 
@@ -684,7 +684,7 @@ Watch out: Oct 2024 Q1 gives more data than it needs, and the data disagree. Wit
 - Writing the model as $\frac{dP}{dt} = \cos^2(\pi t)\,P$ with no $k$. The proportionality constant is needed.
 - For doomsday, forgetting that the solution only holds for $t < T$.
 
-When you have worked through these notes, take the Week 1 Day 6 quiz.
+When you have worked through these notes, take the Week 1 Part 6 quiz.
 `
 
 const note = (day: number, title: string, content: string): Note => {
@@ -693,10 +693,10 @@ const note = (day: number, title: string, content: string): Note => {
 }
 
 export const apm2611Week1Notes: Note[] = [
-  note(1, "Week 1 Day 1: Separable Equations", day1),
-  note(2, "Week 1 Day 2: Linear Equations", day2),
-  note(3, "Week 1 Day 3: Exact Equations", day3),
-  note(4, "Week 1 Day 4: Bernoulli Equations", day4),
-  note(5, "Week 1 Day 5: Growth, Decay and Mixing", day5),
-  note(6, "Week 1 Day 6: Seasonal Growth and Doomsday", day6),
+  note(1, "Week 1 Part 1: Separable Equations", day1),
+  note(2, "Week 1 Part 2: Linear Equations", day2),
+  note(3, "Week 1 Part 3: Exact Equations", day3),
+  note(4, "Week 1 Part 4: Bernoulli Equations", day4),
+  note(5, "Week 1 Part 5: Growth, Decay and Mixing", day5),
+  note(6, "Week 1 Part 6: Seasonal Growth and Doomsday", day6),
 ]

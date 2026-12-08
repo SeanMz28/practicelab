@@ -5,6 +5,13 @@ import { useMutation, useQuery } from "convex/react"
 import { api } from "@/convex/_generated/api"
 import { dummyCourses, dummyNotes, dummyAssessments } from "@/lib/dummy-data"
 
+// The APM2611 items were first seeded as "Week 1 Day 1: …" and are now "Week 1 Part 1: …".
+// Passing the old title lets the seed rename the live item instead of adding a second copy.
+function apmPreviousTitles(title: string): string[] | undefined {
+  const match = /^Week (\d+) Part (\d+): /.exec(title)
+  return match ? [title.replace(match[0], `Week ${match[1]} Day ${match[2]}: `)] : undefined
+}
+
 export function DataInitializer() {
   const seedIfEmpty = useMutation(api.seed.seedIfEmpty)
   const ensureCourseWithAssessment = useMutation(api.seed.ensureCourseWithAssessment)
@@ -183,6 +190,7 @@ export function DataInitializer() {
                 createdAt: note.createdAt,
                 updatedAt: note.updatedAt,
               },
+              previousTitles: apmPreviousTitles(note.title),
             })
           }
 
@@ -204,6 +212,7 @@ export function DataInitializer() {
                 dueDate: quiz.dueDate,
                 createdAt: quiz.createdAt,
               },
+              previousTitles: apmPreviousTitles(quiz.title),
             })
           }
         }

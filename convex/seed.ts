@@ -142,6 +142,19 @@ export const deleteCourseIfEmpty = mutation({
   },
 })
 
+// Seeded items are matched by title, so renaming one in the seed data would otherwise insert a
+// second copy. When nothing has the new title but an item still has one of its previous titles,
+// the ensure* mutations rename that item in place and give it the seed's wording (an assessment's
+// description, a note's content). Its id stays the same, so attempts and links keep working.
+// Assessment questions are not touched: use replaceAssessmentQuestions for those.
+function findByPreviousTitle<T extends { title: string }>(
+  items: T[],
+  previousTitles: string[] | undefined,
+): T | undefined {
+  if (!previousTitles?.length) return undefined
+  return items.find((item) => previousTitles.includes(item.title))
+}
+
 export const ensureCourseWithAssessment = mutation({
   args: {
     course: v.object({
@@ -159,6 +172,8 @@ export const ensureCourseWithAssessment = mutation({
       dueDate: v.optional(v.string()),
       createdAt: v.string(),
     }),
+    // Titles this assessment was seeded under before (see findByPreviousTitle).
+    previousTitles: v.optional(v.array(v.string())),
   },
   handler: async (ctx, args) => {
     const allCourses = await ctx.db.query("courses").collect()
@@ -199,6 +214,15 @@ export const ensureCourseWithAssessment = mutation({
       return { courseId, assessmentId: existing._id, created: false }
     }
 
+    const renamed = findByPreviousTitle(existingAssessments, args.previousTitles)
+    if (renamed) {
+      await ctx.db.patch(renamed._id, {
+        title: args.assessment.title,
+        description: args.assessment.description,
+      })
+      return { courseId, assessmentId: renamed._id, created: false, renamed: true }
+    }
+
     const assessmentId = await ctx.db.insert("assessments", {
       ...args.assessment,
       courseId,
@@ -221,6 +245,8 @@ export const ensureCourseWithNote = mutation({
       createdAt: v.string(),
       updatedAt: v.string(),
     }),
+    // Titles this note was seeded under before (see findByPreviousTitle).
+    previousTitles: v.optional(v.array(v.string())),
   },
   handler: async (ctx, args) => {
     const allCourses = await ctx.db.query("courses").collect()
@@ -234,6 +260,16 @@ export const ensureCourseWithNote = mutation({
     const existing = existingNotes.find((note) => note.title === args.note.title)
     if (existing) {
       return { courseId, noteId: existing._id, created: false }
+    }
+
+    const renamed = findByPreviousTitle(existingNotes, args.previousTitles)
+    if (renamed) {
+      await ctx.db.patch(renamed._id, {
+        title: args.note.title,
+        content: args.note.content,
+        updatedAt: new Date().toISOString(),
+      })
+      return { courseId, noteId: renamed._id, created: false, renamed: true }
     }
 
     const noteId = await ctx.db.insert("notes", {
