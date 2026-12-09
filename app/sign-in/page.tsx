@@ -1,8 +1,12 @@
 import Link from "next/link"
+import { redirect } from "next/navigation"
+import { isAuthenticated } from "@/lib/auth-server"
 import { SignInForm } from "@/components/auth/sign-in-form"
 import { GraduationCap } from "lucide-react"
 
-export default function SignInPage() {
+export default async function SignInPage() {
+  if (await isAuthenticated()) redirect("/dashboard")
+
   return (
     <div className="min-h-screen flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-md">

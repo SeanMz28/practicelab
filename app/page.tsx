@@ -1,9 +1,13 @@
 import Link from "next/link"
+import { redirect } from "next/navigation"
+import { isAuthenticated } from "@/lib/auth-server"
 import { Button } from "@/components/ui/button"
 import { BookOpen, GraduationCap, FileText, Award } from "lucide-react"
 import { ThemeToggle } from "@/components/theme-toggle"
 
-export default function HomePage() {
+export default async function HomePage() {
+  if (await isAuthenticated()) redirect("/dashboard")
+
   return (
     <div className="min-h-screen flex flex-col">
       {/* Header */}
