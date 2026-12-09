@@ -33,6 +33,7 @@ export interface Assessment {
   questions: Question[]
   timeLimit?: number // For quiz/test: minutes, for assignment: days
   dueDate?: string // For assignments: absolute deadline
+  hidden?: boolean // Left out of every student view until a tutor shows it
   createdAt: string
 }
 
@@ -6601,7 +6602,8 @@ const grade4DataHandlingQuiz: Assessment = {
   ],
 }
 
-// APM2611 Differential Equations: one quiz per Week 1 part, then a mixed review.
+// APM2611 Differential Equations: one assignment per Week 1 part, then a mixed review. Only Part 1 is
+// visible to students to start with; a tutor shows the rest from the course's assessments page.
 // The parts follow the Week 1 notes (Zill & Wright 2.2–2.5 and 3.1–3.2). Every answer was checked by
 // substituting it back into its equation. Equations are $LaTeX$, typeset by MathText (KaTeX).
 const apm2611Week1Day1Quiz: Assessment = {
@@ -6610,8 +6612,7 @@ const apm2611Week1Day1Quiz: Assessment = {
   title: "Week 1 Part 1: Separable Equations",
   description:
     "Spot separable equations, find constant and singular solutions, solve initial-value problems and give the interval of definition. 8 questions, 14 marks.",
-  type: "quiz",
-  timeLimit: 20,
+  type: "assignment",
   createdAt: "2026-12-06T08:00:00Z",
   questions: [
     {
@@ -6730,8 +6731,8 @@ const apm2611Week1Day2Quiz: Assessment = {
   title: "Week 1 Part 2: Linear Equations",
   description:
     "Put linear equations in standard form, find the integrating factor, solve, and give the interval of definition. 8 questions, 8 marks.",
-  type: "quiz",
-  timeLimit: 20,
+  type: "assignment",
+  hidden: true,
   createdAt: "2026-12-06T08:10:00Z",
   questions: [
     {
@@ -6844,8 +6845,8 @@ const apm2611Week1Day3Quiz: Assessment = {
   title: "Week 1 Part 3: Exact Equations",
   description:
     "Test for exactness, read M and N with the right signs, find f(x, y) = c and solve an initial-value problem. 8 questions, 14 marks.",
-  type: "quiz",
-  timeLimit: 20,
+  type: "assignment",
+  hidden: true,
   createdAt: "2026-12-06T08:20:00Z",
   questions: [
     {
@@ -6961,8 +6962,8 @@ const apm2611Week1Day4Quiz: Assessment = {
   title: "Week 1 Part 4: Bernoulli Equations",
   description:
     "Recognise Bernoulli equations, choose the substitution for u, reduce to a linear equation and remember the solution y = 0. 8 questions, 8 marks.",
-  type: "quiz",
-  timeLimit: 20,
+  type: "assignment",
+  hidden: true,
   createdAt: "2026-12-06T08:30:00Z",
   questions: [
     {
@@ -7090,8 +7091,8 @@ const apm2611Week1Day5Quiz: Assessment = {
   title: "Week 1 Part 5: Growth, Decay and Mixing",
   description:
     "Build growth, decay and mixing models from the words, solve them, and answer the question that is asked. 9 questions, 9 marks.",
-  type: "quiz",
-  timeLimit: 25,
+  type: "assignment",
+  hidden: true,
   createdAt: "2026-12-06T08:40:00Z",
   questions: [
     {
@@ -7215,8 +7216,8 @@ const apm2611Week1Day6Quiz: Assessment = {
   title: "Week 1 Part 6: Seasonal Growth and Doomsday",
   description:
     "Model seasonal growth, argue the maximum for every sign of k, and solve doomsday problems. 8 questions, 10 marks.",
-  type: "quiz",
-  timeLimit: 20,
+  type: "assignment",
+  hidden: true,
   createdAt: "2026-12-06T08:50:00Z",
   questions: [
     {
@@ -7347,8 +7348,8 @@ const apm2611Week1ReviewQuiz: Assessment = {
   title: "Week 1 Review: Choose the Method",
   description:
     "Mixed questions from all of Week 1: pick the right method, then solve. Do it after Part 6, before the Week 1 check. 10 questions, 14 marks.",
-  type: "quiz",
-  timeLimit: 30,
+  type: "assignment",
+  hidden: true,
   createdAt: "2026-12-06T09:00:00Z",
   questions: [
     {

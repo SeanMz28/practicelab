@@ -170,6 +170,7 @@ export const ensureCourseWithAssessment = mutation({
       questions: v.array(questionValidator),
       timeLimit: v.optional(v.number()),
       dueDate: v.optional(v.string()),
+      hidden: v.optional(v.boolean()),
       createdAt: v.string(),
     }),
     // Titles this assessment was seeded under before (see findByPreviousTitle).
@@ -308,6 +309,46 @@ export const replaceAssessmentQuestions = internalMutation({
       ...(args.timeLimit !== undefined && { timeLimit: args.timeLimit }),
     })
     return { assessmentId: assessment._id, questionCount: args.questions.length }
+  },
+})
+
+// Seeding never changes an existing assessment's settings. Use this from the CLI to change the type,
+// visibility or time limit of seeded assessments on a deployment; all items change or none do.
+// timeLimit: null removes the time limit.
+export const updateAssessmentSettings = internalMutation({
+  args: {
+    courseCode: v.string(),
+    items: v.array(
+      v.object({
+        title: v.string(),
+        type: v.optional(v.union(v.literal("quiz"), v.literal("assignment"), v.literal("test"))),
+        hidden: v.optional(v.boolean()),
+        timeLimit: v.optional(v.union(v.number(), v.null())),
+      }),
+    ),
+  },
+  handler: async (ctx, args) => {
+    const allCourses = await ctx.db.query("courses").collect()
+    const course = allCourses.find((c) => c.code === args.courseCode)
+    if (!course) throw new Error(`Course ${args.courseCode} not found`)
+
+    const assessments = await ctx.db
+      .query("assessments")
+      .withIndex("by_courseId", (q) => q.eq("courseId", course._id))
+      .collect()
+    const updated = []
+    for (const item of args.items) {
+      const assessment = assessments.find((a) => a.title === item.title)
+      if (!assessment) throw new Error(`Assessment "${item.title}" not found in ${args.courseCode}`)
+      await ctx.db.patch(assessment._id, {
+        ...(item.type !== undefined && { type: item.type }),
+        ...(item.type !== undefined && item.type !== "quiz" && { leaderboardEnabled: false }),
+        ...(item.hidden !== undefined && { hidden: item.hidden }),
+        ...(item.timeLimit !== undefined && { timeLimit: item.timeLimit ?? undefined }),
+      })
+      updated.push({ id: assessment._id, title: item.title })
+    }
+    return updated
   },
 })
 

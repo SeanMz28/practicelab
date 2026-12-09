@@ -116,7 +116,7 @@ export async function canAccessAssessment(ctx: ReadCtx, assessmentId: string) {
   if (!assessmentIdValue) return false
   const assessment = await ctx.db.get(assessmentIdValue)
   if (!assessment) return false
-  if (assessment.locked && !(await requesterIsTutor(ctx))) return false
+  if ((assessment.locked || assessment.hidden) && !(await requesterIsTutor(ctx))) return false
 
   return (
     (await canAccessCourse(ctx, assessment.courseId)) &&

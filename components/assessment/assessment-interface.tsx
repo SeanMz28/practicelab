@@ -536,8 +536,10 @@ export function AssessmentInterface({ assessment, course }: AssessmentInterfaceP
                     <li>The timer will start when you begin</li>
                     <li>Your answers will auto-submit when time runs out</li>
                   </>
-                ) : (
+                ) : assessment.dueDate ? (
                   <li>Submit before the due date to avoid late penalty</li>
+                ) : (
+                  <li>There is no time limit, so work at your own pace</li>
                 )}
                 <li>You can navigate between questions</li>
                 <li>You can skip a question and return to it before submitting</li>

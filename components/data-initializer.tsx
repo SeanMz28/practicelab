@@ -210,6 +210,7 @@ export function DataInitializer() {
                 questions: quiz.questions,
                 timeLimit: quiz.timeLimit,
                 dueDate: quiz.dueDate,
+                hidden: quiz.hidden,
                 createdAt: quiz.createdAt,
               },
               previousTitles: apmPreviousTitles(quiz.title),

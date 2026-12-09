@@ -15,12 +15,13 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Plus, Pencil, Trash2, Clock, HelpCircle, X, Calendar, ChevronUp, ChevronDown, Check, Trophy } from "lucide-react"
+import { Plus, Pencil, Trash2, Clock, HelpCircle, X, Calendar, ChevronUp, ChevronDown, Check, Trophy, EyeOff } from "lucide-react"
 import { ClipboardList } from "lucide-react"
 import { useQuery, useMutation } from "convex/react"
 import { api } from "@/convex/_generated/api"
 import type { Doc, Id } from "@/convex/_generated/dataModel"
 import { LockStatusBadge } from "@/components/access/lock-status-badge"
+import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 import { MathText } from "@/components/assessment/math-text"
 import { MathInput, MathTextarea } from "@/components/tutor/math-fields"
@@ -278,6 +279,7 @@ export function AssessmentsManager({ courseId }: AssessmentsManagerProps) {
     dueDate: "",
     leaderboardEnabled: false,
     locked: false,
+    hidden: false,
     password: "",
     removePassword: false,
   })
@@ -311,6 +313,7 @@ export function AssessmentsManager({ courseId }: AssessmentsManagerProps) {
       dueDate: formData.type === "assignment" ? formData.dueDate || undefined : undefined,
       leaderboardEnabled: formData.type === "quiz" && formData.leaderboardEnabled,
       locked: formData.locked,
+      hidden: formData.hidden,
       password: formData.password || undefined,
     })
     setIsCreateOpen(false)
@@ -333,6 +336,7 @@ export function AssessmentsManager({ courseId }: AssessmentsManagerProps) {
       dueDate: formData.type === "assignment" ? formData.dueDate || undefined : undefined,
       leaderboardEnabled: formData.type === "quiz" && formData.leaderboardEnabled,
       locked: formData.locked,
+      hidden: formData.hidden,
       password: formData.password || undefined,
       removePassword: formData.removePassword,
     })
@@ -355,6 +359,7 @@ export function AssessmentsManager({ courseId }: AssessmentsManagerProps) {
       dueDate: "",
       leaderboardEnabled: false,
       locked: false,
+      hidden: false,
       password: "",
       removePassword: false,
     })
@@ -495,6 +500,7 @@ export function AssessmentsManager({ courseId }: AssessmentsManagerProps) {
       dueDate: assessment.dueDate || "",
       leaderboardEnabled: assessment.leaderboardEnabled ?? false,
       locked: assessment.locked ?? false,
+      hidden: assessment.hidden ?? false,
       password: "",
       removePassword: false,
     })
@@ -721,6 +727,20 @@ export function AssessmentsManager({ courseId }: AssessmentsManagerProps) {
                     <span className="block font-medium">Lock assessment</span>
                     <span className="block text-sm text-muted-foreground">
                       Students can see it, but cannot open or submit it.
+                    </span>
+                  </span>
+                </label>
+                <label className="flex items-start gap-3 rounded-lg border p-4">
+                  <input
+                    type="checkbox"
+                    className="mt-1"
+                    checked={formData.hidden}
+                    onChange={(e) => setFormData({ ...formData, hidden: e.target.checked })}
+                  />
+                  <span>
+                    <span className="block font-medium">Hide assessment</span>
+                    <span className="block text-sm text-muted-foreground">
+                      Removes it from every student view and blocks direct links.
                     </span>
                   </span>
                 </label>
@@ -1425,6 +1445,15 @@ export function AssessmentsManager({ courseId }: AssessmentsManagerProps) {
                       </span>
                       <LockStatusBadge locked={assessment.locked ?? false} />
                       <LockStatusBadge locked={assessment.passwordProtected} label="Password" />
+                      {assessment.hidden && (
+                        <Badge
+                          variant="outline"
+                          className="gap-1 border-slate-300 bg-slate-50 text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                        >
+                          <EyeOff className="h-3 w-3" />
+                          Hidden
+                        </Badge>
+                      )}
                       {assessment.type === "quiz" && assessment.leaderboardEnabled && (
                         <span title="Leaderboard enabled"><Trophy className="w-4 h-4 text-amber-500" /></span>
                       )}

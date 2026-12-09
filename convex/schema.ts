@@ -109,6 +109,8 @@ export default defineSchema({
     dueDate: v.optional(v.string()),
     leaderboardEnabled: v.optional(v.boolean()),
     locked: v.optional(v.boolean()),
+    // Hidden assessments are left out of every student view and their links are blocked.
+    hidden: v.optional(v.boolean()),
     createdAt: v.string(),
   }).index("by_courseId", ["courseId"]),
 

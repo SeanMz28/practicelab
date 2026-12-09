@@ -1,6 +1,6 @@
 import { v } from "convex/values"
 import { mutation, query } from "./_generated/server"
-import { requireTutor } from "./users"
+import { isTutor, requireTutor } from "./users"
 import {
   canAccessAssessment,
   canAccessCourse,
@@ -70,8 +70,10 @@ export const list = query({
   args: {},
   handler: async (ctx) => {
     const assessments = await ctx.db.query("assessments").collect()
+    const tutor = await isTutor(ctx)
     const visibleAssessments = []
     for (const assessment of assessments) {
+      if (assessment.hidden && !tutor) continue
       if (await canAccessCourse(ctx, assessment.courseId)) visibleAssessments.push(assessment)
     }
     return Promise.all(
@@ -109,10 +111,13 @@ export const listSummariesByCourse = query({
   args: { courseId: v.id("courses") },
   handler: async (ctx, args) => {
     if (!(await canAccessCourse(ctx, args.courseId))) return []
-    const assessments = await ctx.db
-      .query("assessments")
-      .withIndex("by_courseId", (q) => q.eq("courseId", args.courseId))
-      .collect()
+    const tutor = await isTutor(ctx)
+    const assessments = (
+      await ctx.db
+        .query("assessments")
+        .withIndex("by_courseId", (q) => q.eq("courseId", args.courseId))
+        .collect()
+    ).filter((assessment) => tutor || !assessment.hidden)
     return Promise.all(
       assessments.map(async ({ questions, ...assessment }) => ({
         ...assessment,
@@ -128,6 +133,7 @@ export const getMetadata = query({
   handler: async (ctx, args) => {
     const assessment = await ctx.db.get(args.id)
     if (!assessment || !(await canAccessCourse(ctx, assessment.courseId))) return null
+    if (assessment.hidden && !(await isTutor(ctx))) return null
     const { questions, ...metadata } = assessment
     return {
       ...metadata,
@@ -157,6 +163,7 @@ export const create = mutation({
     dueDate: v.optional(v.string()),
     leaderboardEnabled: v.boolean(),
     locked: v.boolean(),
+    hidden: v.optional(v.boolean()),
     password: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
@@ -183,14 +190,17 @@ export const update = mutation({
     dueDate: v.optional(v.string()),
     leaderboardEnabled: v.boolean(),
     locked: v.boolean(),
+    hidden: v.optional(v.boolean()),
     password: v.optional(v.string()),
     removePassword: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
     await requireTutor(ctx)
-    const { id, password, removePassword, ...rest } = args
+    const { id, password, removePassword, hidden, ...rest } = args
     await ctx.db.patch(id, {
       ...rest,
+      // Only change visibility when the form says so; an undefined value would unhide it.
+      ...(hidden !== undefined && { hidden }),
       leaderboardEnabled: rest.type === "quiz" && rest.leaderboardEnabled,
     })
     await configureResourcePassword(ctx, "assessment", id, password, removePassword)
