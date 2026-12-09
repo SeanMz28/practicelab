@@ -15,13 +15,13 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Plus, Pencil, Trash2, Clock, HelpCircle, X, Calendar, ChevronUp, ChevronDown, Check, Trophy, EyeOff } from "lucide-react"
+import { Plus, Pencil, Trash2, Clock, HelpCircle, X, Calendar, ChevronUp, ChevronDown, Check, Trophy } from "lucide-react"
 import { ClipboardList } from "lucide-react"
 import { useQuery, useMutation } from "convex/react"
 import { api } from "@/convex/_generated/api"
 import type { Doc, Id } from "@/convex/_generated/dataModel"
 import { LockStatusBadge } from "@/components/access/lock-status-badge"
-import { Badge } from "@/components/ui/badge"
+import { HiddenStatusBadge } from "@/components/access/hidden-status-badge"
 import { cn } from "@/lib/utils"
 import { MathText } from "@/components/assessment/math-text"
 import { MathInput, MathTextarea } from "@/components/tutor/math-fields"
@@ -1445,15 +1445,7 @@ export function AssessmentsManager({ courseId }: AssessmentsManagerProps) {
                       </span>
                       <LockStatusBadge locked={assessment.locked ?? false} />
                       <LockStatusBadge locked={assessment.passwordProtected} label="Password" />
-                      {assessment.hidden && (
-                        <Badge
-                          variant="outline"
-                          className="gap-1 border-slate-300 bg-slate-50 text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
-                        >
-                          <EyeOff className="h-3 w-3" />
-                          Hidden
-                        </Badge>
-                      )}
+                      <HiddenStatusBadge hidden={assessment.hidden ?? false} />
                       {assessment.type === "quiz" && assessment.leaderboardEnabled && (
                         <span title="Leaderboard enabled"><Trophy className="w-4 h-4 text-amber-500" /></span>
                       )}

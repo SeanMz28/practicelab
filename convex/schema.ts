@@ -95,6 +95,8 @@ export default defineSchema({
     title: v.string(),
     content: v.string(),
     locked: v.optional(v.boolean()),
+    // Hidden notes are left out of every student view and their links are blocked.
+    hidden: v.optional(v.boolean()),
     createdAt: v.string(),
     updatedAt: v.string(),
   }).index("by_courseId", ["courseId"]),

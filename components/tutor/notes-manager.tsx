@@ -22,6 +22,7 @@ import { useQuery, useMutation } from "convex/react"
 import { api } from "@/convex/_generated/api"
 import type { Doc, Id } from "@/convex/_generated/dataModel"
 import { LockStatusBadge } from "@/components/access/lock-status-badge"
+import { HiddenStatusBadge } from "@/components/access/hidden-status-badge"
 
 interface NotesManagerProps {
   courseId: Id<"courses">
@@ -41,6 +42,7 @@ export function NotesManager({ courseId }: NotesManagerProps) {
     title: "",
     content: "",
     locked: false,
+    hidden: false,
     password: "",
     removePassword: false,
   })
@@ -56,6 +58,7 @@ export function NotesManager({ courseId }: NotesManagerProps) {
       title: formData.title,
       content: formData.content,
       locked: formData.locked,
+      hidden: formData.hidden,
       password: formData.password || undefined,
     })
     setIsCreateOpen(false)
@@ -73,6 +76,7 @@ export function NotesManager({ courseId }: NotesManagerProps) {
       title: formData.title,
       content: formData.content,
       locked: formData.locked,
+      hidden: formData.hidden,
       password: formData.password || undefined,
       removePassword: formData.removePassword,
     })
@@ -87,7 +91,7 @@ export function NotesManager({ courseId }: NotesManagerProps) {
   }
 
   const resetForm = () => {
-    setFormData({ title: "", content: "", locked: false, password: "", removePassword: false })
+    setFormData({ title: "", content: "", locked: false, hidden: false, password: "", removePassword: false })
     setPreviewMode("edit")
   }
 
@@ -97,6 +101,7 @@ export function NotesManager({ courseId }: NotesManagerProps) {
       title: note.title,
       content: note.content,
       locked: note.locked ?? false,
+      hidden: note.hidden ?? false,
       password: "",
       removePassword: false,
     })
@@ -193,6 +198,21 @@ export function NotesManager({ courseId }: NotesManagerProps) {
                 </span>
               </label>
 
+              <label className="flex items-start gap-3 rounded-lg border p-4">
+                <input
+                  type="checkbox"
+                  className="mt-1"
+                  checked={formData.hidden}
+                  onChange={(e) => setFormData({ ...formData, hidden: e.target.checked })}
+                />
+                <span>
+                  <span className="block font-medium">Hide note</span>
+                  <span className="block text-sm text-muted-foreground">
+                    Removes it from every student view and blocks direct links.
+                  </span>
+                </span>
+              </label>
+
               <Tabs value={previewMode} onValueChange={(v: any) => setPreviewMode(v)} className="w-full">
                 <TabsList className="grid w-full grid-cols-2 max-w-xs">
                   <TabsTrigger value="edit">Edit</TabsTrigger>
@@ -254,6 +274,7 @@ export function NotesManager({ courseId }: NotesManagerProps) {
                       <CardTitle>{note.title}</CardTitle>
                       <LockStatusBadge locked={note.locked ?? false} />
                       <LockStatusBadge locked={note.passwordProtected} label="Password" />
+                      <HiddenStatusBadge hidden={note.hidden ?? false} />
                     </div>
                     <CardDescription className="mt-1">
                       Last updated {new Date(note.updatedAt).toLocaleDateString()}

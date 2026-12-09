@@ -129,7 +129,7 @@ export async function canAccessNote(ctx: ReadCtx, noteId: string) {
   if (!noteIdValue) return false
   const note = await ctx.db.get(noteIdValue)
   if (!note) return false
-  if (note.locked && !(await requesterIsTutor(ctx))) return false
+  if ((note.locked || note.hidden) && !(await requesterIsTutor(ctx))) return false
 
   return (
     (await canAccessCourse(ctx, note.courseId)) &&

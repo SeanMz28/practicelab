@@ -25,7 +25,7 @@ interface StudentProgress {
 export default function TutorStudentsPage() {
   const allAttempts = useQuery(api.attempts.list) ?? []
   const courses = useQuery(api.courses.listForTutor) ?? []
-  const assessments = useQuery(api.assessments.list) ?? []
+  const assessments = useQuery(api.assessments.listForTutor) ?? []
   const [selectedStudent, setSelectedStudent] = useState<string | null>(null)
 
   const studentIds = useMemo(() => Array.from(new Set(allAttempts.map((a) => a.userId))), [allAttempts])

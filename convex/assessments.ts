@@ -66,18 +66,34 @@ async function assessmentAccessState(
   }
 }
 
+// Student-facing lists leave hidden assessments out for everyone, tutors included, so a tutor's
+// student view matches what students see. Tutor pages use listForTutor / listByCourse instead.
 export const list = query({
   args: {},
   handler: async (ctx) => {
     const assessments = await ctx.db.query("assessments").collect()
-    const tutor = await isTutor(ctx)
     const visibleAssessments = []
     for (const assessment of assessments) {
-      if (assessment.hidden && !tutor) continue
+      if (assessment.hidden) continue
       if (await canAccessCourse(ctx, assessment.courseId)) visibleAssessments.push(assessment)
     }
     return Promise.all(
       visibleAssessments.map(async ({ questions, ...assessment }) => ({
+        ...assessment,
+        questionCount: questions.length,
+        ...(await assessmentAccessState(ctx, assessment)),
+      })),
+    )
+  },
+})
+
+export const listForTutor = query({
+  args: {},
+  handler: async (ctx) => {
+    await requireTutor(ctx)
+    const assessments = await ctx.db.query("assessments").collect()
+    return Promise.all(
+      assessments.map(async ({ questions, ...assessment }) => ({
         ...assessment,
         questionCount: questions.length,
         ...(await assessmentAccessState(ctx, assessment)),
@@ -111,13 +127,12 @@ export const listSummariesByCourse = query({
   args: { courseId: v.id("courses") },
   handler: async (ctx, args) => {
     if (!(await canAccessCourse(ctx, args.courseId))) return []
-    const tutor = await isTutor(ctx)
     const assessments = (
       await ctx.db
         .query("assessments")
         .withIndex("by_courseId", (q) => q.eq("courseId", args.courseId))
         .collect()
-    ).filter((assessment) => tutor || !assessment.hidden)
+    ).filter((assessment) => !assessment.hidden)
     return Promise.all(
       assessments.map(async ({ questions, ...assessment }) => ({
         ...assessment,

@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
-import { Badge } from "@/components/ui/badge"
 import {
   Dialog,
   DialogContent,
@@ -16,12 +15,13 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
-import { Plus, Pencil, Trash2, BookOpen, EyeOff } from "lucide-react"
+import { Plus, Pencil, Trash2, BookOpen } from "lucide-react"
 import Link from "next/link"
 import { useQuery, useMutation } from "convex/react"
 import { api } from "@/convex/_generated/api"
 import type { Doc } from "@/convex/_generated/dataModel"
 import { LockStatusBadge } from "@/components/access/lock-status-badge"
+import { HiddenStatusBadge } from "@/components/access/hidden-status-badge"
 
 type CourseWithAccess = Doc<"courses"> & { passwordProtected: boolean }
 
@@ -252,15 +252,7 @@ export default function TutorCoursesPage() {
                   <div className="flex flex-wrap items-center justify-end gap-2">
                     <LockStatusBadge locked={course.locked ?? false} />
                     <LockStatusBadge locked={course.passwordProtected} label="Password" />
-                    {course.hidden && (
-                      <Badge
-                        variant="outline"
-                        className="gap-1 border-slate-300 bg-slate-50 text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
-                      >
-                        <EyeOff className="h-3 w-3" />
-                        Hidden
-                      </Badge>
-                    )}
+                    <HiddenStatusBadge hidden={course.hidden ?? false} />
                     <BookOpen className="w-5 h-5" />
                   </div>
                 </div>
