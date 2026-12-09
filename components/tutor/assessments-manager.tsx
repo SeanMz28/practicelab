@@ -263,6 +263,22 @@ function MatchingPairsEditor({
   )
 }
 
+// The due-date field shows local time ("2026-12-20T17:00"); store it in UTC so the server, which
+// submits unfinished answers at the due date, knows the exact moment.
+function toStoredDueDate(localValue: string) {
+  if (!localValue) return undefined
+  const time = new Date(localValue)
+  return Number.isNaN(time.getTime()) ? undefined : time.toISOString()
+}
+
+function toDateTimeInputValue(stored: string | undefined) {
+  if (!stored) return ""
+  const time = new Date(stored)
+  if (Number.isNaN(time.getTime())) return ""
+  const pad = (n: number) => String(n).padStart(2, "0")
+  return `${time.getFullYear()}-${pad(time.getMonth() + 1)}-${pad(time.getDate())}T${pad(time.getHours())}:${pad(time.getMinutes())}`
+}
+
 export function AssessmentsManager({ courseId }: AssessmentsManagerProps) {
   const assessments = useQuery(api.assessments.listByCourse, { courseId }) ?? []
   const createAssessment = useMutation(api.assessments.create)
@@ -310,7 +326,7 @@ export function AssessmentsManager({ courseId }: AssessmentsManagerProps) {
       type: formData.type,
       questions,
       timeLimit: formData.type === "assignment" ? undefined : formData.timeLimit,
-      dueDate: formData.type === "assignment" ? formData.dueDate || undefined : undefined,
+      dueDate: formData.type === "assignment" ? toStoredDueDate(formData.dueDate) : undefined,
       leaderboardEnabled: formData.type === "quiz" && formData.leaderboardEnabled,
       locked: formData.locked,
       hidden: formData.hidden,
@@ -333,7 +349,7 @@ export function AssessmentsManager({ courseId }: AssessmentsManagerProps) {
       type: formData.type,
       questions,
       timeLimit: formData.type === "assignment" ? undefined : formData.timeLimit,
-      dueDate: formData.type === "assignment" ? formData.dueDate || undefined : undefined,
+      dueDate: formData.type === "assignment" ? toStoredDueDate(formData.dueDate) : undefined,
       leaderboardEnabled: formData.type === "quiz" && formData.leaderboardEnabled,
       locked: formData.locked,
       hidden: formData.hidden,
@@ -497,7 +513,7 @@ export function AssessmentsManager({ courseId }: AssessmentsManagerProps) {
       description: assessment.description,
       type: assessment.type,
       timeLimit: assessment.timeLimit || 30,
-      dueDate: assessment.dueDate || "",
+      dueDate: toDateTimeInputValue(assessment.dueDate),
       leaderboardEnabled: assessment.leaderboardEnabled ?? false,
       locked: assessment.locked ?? false,
       hidden: assessment.hidden ?? false,

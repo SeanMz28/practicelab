@@ -1,6 +1,7 @@
 import { v } from "convex/values"
 import { mutation, query } from "./_generated/server"
 import { isTutor, requireTutor } from "./users"
+import { scheduleDueSubmission } from "./attempts"
 import {
   canAccessAssessment,
   canAccessCourse,
@@ -190,6 +191,8 @@ export const create = mutation({
       createdAt: new Date().toISOString(),
     })
     await configureResourcePassword(ctx, "assessment", id, password, false)
+    const created = await ctx.db.get(id)
+    if (created) await scheduleDueSubmission(ctx, created)
     return id
   },
 })
@@ -212,6 +215,7 @@ export const update = mutation({
   handler: async (ctx, args) => {
     await requireTutor(ctx)
     const { id, password, removePassword, hidden, ...rest } = args
+    const before = await ctx.db.get(id)
     await ctx.db.patch(id, {
       ...rest,
       // Only change visibility when the form says so; an undefined value would unhide it.
@@ -219,6 +223,11 @@ export const update = mutation({
       leaderboardEnabled: rest.type === "quiz" && rest.leaderboardEnabled,
     })
     await configureResourcePassword(ctx, "assessment", id, password, removePassword)
+    // A new or changed due date needs its own auto-submit job; the old job sees the change and stops.
+    const after = await ctx.db.get(id)
+    if (after && (after.dueDate !== before?.dueDate || after.type !== before?.type)) {
+      await scheduleDueSubmission(ctx, after)
+    }
   },
 })
 
@@ -227,6 +236,11 @@ export const remove = mutation({
   handler: async (ctx, args) => {
     await requireTutor(ctx)
     await removeResourceAccess(ctx, "assessment", args.id)
+    const drafts = await ctx.db
+      .query("assessmentDrafts")
+      .withIndex("by_assessmentId", (q) => q.eq("assessmentId", args.id))
+      .collect()
+    for (const draft of drafts) await ctx.db.delete(draft._id)
     await ctx.db.delete(args.id)
   },
 })

@@ -18,6 +18,8 @@ interface CourseContentProps {
 export function CourseContent({ course }: CourseContentProps) {
   const courseNotes = useQuery(api.notes.listByCourse, { courseId: course._id }) ?? []
   const courseAssessments = useQuery(api.assessments.listSummariesByCourse, { courseId: course._id }) ?? []
+  const myDrafts = useQuery(api.attempts.listMyDrafts) ?? []
+  const inProgressIds = new Set<string>(myDrafts.map((draft) => draft.assessmentId))
   const resources = useQuery(api.resources.listByCourse, { courseId: course._id }) ?? []
   const resourceCount = resources.length
   const lockedResourceCount = resources.filter((resource) => resource.locked).length
@@ -114,6 +116,9 @@ export function CourseContent({ course }: CourseContentProps) {
                   <CardContent>
                     <div className="flex items-center gap-4 text-sm text-muted-foreground mb-4">
                       <span>{assessment.questionCount} questions</span>
+                      {inProgressIds.has(assessment._id) && (
+                        <span className="font-medium text-emerald-700 dark:text-emerald-400">In progress</span>
+                      )}
                       {assessment.type === "assignment" && assessment.dueDate ? (
                         <span>Due: {new Date(assessment.dueDate).toLocaleDateString()}</span>
                       ) : assessment.timeLimit ? (
@@ -133,7 +138,7 @@ export function CourseContent({ course }: CourseContentProps) {
                       ) : (
                         <Button asChild variant="secondary">
                           <Link href={`/courses/${course._id}/assessments/${assessment._id}`}>
-                          {assessment.passwordLocked ? "Unlock" : "Start"}{" "}
+                          {assessment.passwordLocked ? "Unlock" : inProgressIds.has(assessment._id) ? "Continue" : "Start"}{" "}
                           {assessment.type.charAt(0).toUpperCase() + assessment.type.slice(1)}
                           </Link>
                         </Button>

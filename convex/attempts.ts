@@ -1,5 +1,8 @@
-import { v } from "convex/values"
+import { v, type Infer } from "convex/values"
 import { internalMutation, mutation, query } from "./_generated/server"
+import type { MutationCtx, QueryCtx } from "./_generated/server"
+import { internal } from "./_generated/api"
+import type { Doc, Id } from "./_generated/dataModel"
 import { authComponent } from "./auth"
 import { requireTutor } from "./users"
 import { canAccessAssessment } from "./access"
@@ -104,23 +107,19 @@ export const get = query({
   },
 })
 
-export const submit = mutation({
-  args: {
-    assessmentId: v.id("assessments"),
-    answers: v.array(answerValidator),
-    startedAt: v.string(),
-  },
-  handler: async (ctx, args) => {
-    const authUser = await authComponent.getAuthUser(ctx)
-    if (!authUser) throw new Error("Not authenticated")
-    if (!(await canAccessAssessment(ctx, args.assessmentId))) {
-      throw new Error("Unlock this assessment before submitting")
-    }
-    const assessment = await ctx.db.get(args.assessmentId)
-    if (!assessment) throw new Error("Assessment not found")
+type SubmittedAnswer = Infer<typeof answerValidator>
 
+// Grades a set of answers against the assessment and records the attempt. Used when a student
+// submits and when unfinished assignment answers are submitted at the due date.
+async function insertGradedAttempt(
+  ctx: MutationCtx,
+  assessment: Doc<"assessments">,
+  userId: string,
+  submittedAnswers: SubmittedAnswer[],
+  startedAt: string,
+) {
     const answers = assessment.questions.map((question) => {
-      const submitted = args.answers.find((answer) => answer.questionId === question.id)
+      const submitted = submittedAnswers.find((answer) => answer.questionId === question.id)
       if (question.type === "multiple-choice") {
         const numericValue =
           submitted?.type === "multiple-choice" && typeof submitted.value === "number"
@@ -290,17 +289,168 @@ export const submit = mutation({
     )
 
     return ctx.db.insert("assessmentAttempts", {
-      assessmentId: args.assessmentId,
+      assessmentId: assessment._id,
       answers,
-      userId: authUser._id,
+      userId,
       score: hasManualGrading
         ? null
         : Math.round((earnedPoints / Math.max(totalPoints, 1)) * 100),
       totalQuestions: assessment.questions.length,
-      startedAt: args.startedAt,
+      startedAt,
       completedAt: new Date().toISOString(),
       status: hasManualGrading ? "pending" : "graded",
     })
+}
+
+function draftQuery(ctx: QueryCtx | MutationCtx, assessmentId: Id<"assessments">, userId: string) {
+  return ctx.db
+    .query("assessmentDrafts")
+    .withIndex("by_assessment_user", (q) => q.eq("assessmentId", assessmentId).eq("userId", userId))
+}
+
+async function findAttemptForSitting(
+  ctx: QueryCtx | MutationCtx,
+  assessmentId: Id<"assessments">,
+  userId: string,
+  startedAt: string,
+) {
+  const attempts = await ctx.db
+    .query("assessmentAttempts")
+    .withIndex("by_assessment_user", (q) => q.eq("assessmentId", assessmentId).eq("userId", userId))
+    .collect()
+  return attempts.find((attempt) => attempt.startedAt === startedAt) ?? null
+}
+
+/** The due date as a timestamp, or null when there is none. Due dates are stored in UTC (ISO). */
+export function dueTime(assessment: Pick<Doc<"assessments">, "dueDate">) {
+  const time = assessment.dueDate ? Date.parse(assessment.dueDate) : Number.NaN
+  return Number.isFinite(time) ? time : null
+}
+
+/** Schedules submitDueDrafts for the assignment's due date (now, if it has passed). */
+export async function scheduleDueSubmission(ctx: MutationCtx, assessment: Doc<"assessments">) {
+  const due = dueTime(assessment)
+  if (assessment.type !== "assignment" || due === null) return
+  await ctx.scheduler.runAt(Math.max(due, Date.now()), internal.attempts.submitDueDrafts, {
+    assessmentId: assessment._id,
+  })
+}
+
+export const submit = mutation({
+  args: {
+    assessmentId: v.id("assessments"),
+    answers: v.array(answerValidator),
+    startedAt: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const authUser = await authComponent.getAuthUser(ctx)
+    if (!authUser) throw new Error("Not authenticated")
+    if (!(await canAccessAssessment(ctx, args.assessmentId))) {
+      throw new Error("Unlock this assessment before submitting")
+    }
+    const assessment = await ctx.db.get(args.assessmentId)
+    if (!assessment) throw new Error("Assessment not found")
+
+    const draft = await draftQuery(ctx, args.assessmentId, authUser._id).unique()
+    if (draft) await ctx.db.delete(draft._id)
+
+    // One attempt per sitting. A repeat (a double click, or the page submitting at the due date
+    // just after the server already did) returns the attempt that was recorded.
+    const existing = await findAttemptForSitting(ctx, args.assessmentId, authUser._id, args.startedAt)
+    if (existing) return existing._id
+
+    return insertGradedAttempt(ctx, assessment, authUser._id, args.answers, args.startedAt)
+  },
+})
+
+// Unfinished assignment answers, so a student can leave and come back (on any device).
+export const getDraft = query({
+  args: { assessmentId: v.id("assessments") },
+  handler: async (ctx, args) => {
+    const authUser = await authComponent.safeGetAuthUser(ctx)
+    if (!authUser) return null
+    return draftQuery(ctx, args.assessmentId, authUser._id).unique()
+  },
+})
+
+/** The assessments the current user has unfinished answers for. */
+export const listMyDrafts = query({
+  args: {},
+  handler: async (ctx) => {
+    const authUser = await authComponent.safeGetAuthUser(ctx)
+    if (!authUser) return []
+    const drafts = await ctx.db
+      .query("assessmentDrafts")
+      .withIndex("by_userId", (q) => q.eq("userId", authUser._id))
+      .collect()
+    return drafts.map((draft) => ({ assessmentId: draft.assessmentId, updatedAt: draft.updatedAt }))
+  },
+})
+
+export const saveDraft = mutation({
+  args: {
+    assessmentId: v.id("assessments"),
+    answers: v.array(answerValidator),
+    startedAt: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const authUser = await authComponent.getAuthUser(ctx)
+    if (!authUser) throw new Error("Not authenticated")
+    if (!(await canAccessAssessment(ctx, args.assessmentId))) {
+      throw new Error("Unlock this assignment before saving")
+    }
+    const assessment = await ctx.db.get(args.assessmentId)
+    if (!assessment || assessment.type !== "assignment") {
+      throw new Error("Only assignments can be saved and finished later")
+    }
+    const due = dueTime(assessment)
+    if (due !== null && Date.now() >= due) return { saved: false as const, reason: "past-due" as const }
+    // This sitting was already submitted; a late autosave must not start a new draft.
+    if (await findAttemptForSitting(ctx, args.assessmentId, authUser._id, args.startedAt)) {
+      return { saved: false as const, reason: "submitted" as const }
+    }
+
+    const updatedAt = new Date().toISOString()
+    const existing = await draftQuery(ctx, args.assessmentId, authUser._id).unique()
+    if (existing) {
+      await ctx.db.patch(existing._id, { answers: args.answers, updatedAt })
+    } else {
+      await ctx.db.insert("assessmentDrafts", {
+        assessmentId: args.assessmentId,
+        userId: authUser._id,
+        answers: args.answers,
+        startedAt: args.startedAt,
+        updatedAt,
+      })
+      await scheduleDueSubmission(ctx, assessment)
+    }
+    return { saved: true as const, updatedAt }
+  },
+})
+
+/**
+ * Runs at an assignment's due date and submits everyone's unfinished answers. A job can be left
+ * over from an earlier due date, so it checks the current one: if the due date was removed or
+ * moved later it does nothing (the job scheduled for the new date takes over).
+ */
+export const submitDueDrafts = internalMutation({
+  args: { assessmentId: v.id("assessments") },
+  handler: async (ctx, args) => {
+    const assessment = await ctx.db.get(args.assessmentId)
+    if (!assessment || assessment.type !== "assignment") return { submitted: 0 }
+    const due = dueTime(assessment)
+    if (due === null || Date.now() + 1000 < due) return { submitted: 0 }
+
+    const drafts = await ctx.db
+      .query("assessmentDrafts")
+      .withIndex("by_assessmentId", (q) => q.eq("assessmentId", args.assessmentId))
+      .collect()
+    for (const draft of drafts) {
+      await ctx.db.delete(draft._id)
+      if (await findAttemptForSitting(ctx, assessment._id, draft.userId, draft.startedAt)) continue
+      await insertGradedAttempt(ctx, assessment, draft.userId, draft.answers, draft.startedAt)
+    }
+    return { submitted: drafts.length }
   },
 })
 

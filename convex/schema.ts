@@ -133,6 +133,19 @@ export default defineSchema({
     .index("by_assessment_user", ["assessmentId", "userId"])
     .index("by_status", ["status"]),
 
+  // Unfinished answers to an assignment, so a student can leave and come back. Deleted when the
+  // student submits, or submitted for them at the due date (attempts.submitDueDrafts).
+  assessmentDrafts: defineTable({
+    assessmentId: v.id("assessments"),
+    userId: v.string(),
+    answers: v.array(answer),
+    startedAt: v.string(),
+    updatedAt: v.string(),
+  })
+    .index("by_assessment_user", ["assessmentId", "userId"])
+    .index("by_assessmentId", ["assessmentId"])
+    .index("by_userId", ["userId"]),
+
   accessCredentials: defineTable({
     resourceType: v.union(
       v.literal("course"),

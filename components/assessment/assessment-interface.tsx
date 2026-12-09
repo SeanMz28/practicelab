@@ -2,7 +2,7 @@
 
 import type React from "react"
 
-import { useMemo, useState, useEffect } from "react"
+import { useMemo, useState, useEffect, useRef } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
@@ -23,8 +23,9 @@ import {
   Calendar,
   CheckCircle2,
   TriangleAlert,
+  Save,
 } from "lucide-react"
-import { useMutation } from "convex/react"
+import { useMutation, useQuery } from "convex/react"
 import { api } from "@/convex/_generated/api"
 import type { Doc, Id } from "@/convex/_generated/dataModel"
 import { QuizLeaderboard } from "@/components/assessment/quiz-leaderboard"
@@ -49,10 +50,21 @@ interface LocalFileAnswer {
   fileType: string
 }
 
+type SaveResult = "saved" | "closed" | "error"
+
+/** A file answer that is already in storage (an assignment's saved answers). */
+interface StoredFileAnswer {
+  fileName: string
+  fileSize: number
+  fileType: string
+  storageId: Id<"_storage">
+  uploadedAt: string
+}
+
 interface LocalAnswer {
   questionId: string
   type: "multiple-choice" | "text" | "file" | "ordered-list" | "memory-verse" | "spelling" | "multi-select" | "matching"
-  value: number | string | string[] | number[] | LocalFileAnswer | null
+  value: number | string | string[] | number[] | LocalFileAnswer | StoredFileAnswer | null
   isCorrect?: boolean
   pointsAwarded?: number
   feedback?: string
@@ -144,6 +156,10 @@ export function AssessmentInterface({ assessment, course }: AssessmentInterfaceP
   const router = useRouter()
   const submitAttempt = useMutation(api.attempts.submit)
   const generateUploadUrl = useMutation(api.files.generateUploadUrl)
+  const isAssignment = assessment.type === "assignment"
+  // Assignments keep the student's answers on the server as they go, so they can leave and come back.
+  const draft = useQuery(api.attempts.getDraft, isAssignment ? { assessmentId: assessment._id } : "skip")
+  const saveDraft = useMutation(api.attempts.saveDraft)
   const [submitting, setSubmitting] = useState(false)
   const [started, setStarted] = useState(false)
   const [currentQuestion, setCurrentQuestion] = useState(0)
@@ -175,6 +191,15 @@ export function AssessmentInterface({ assessment, course }: AssessmentInterfaceP
   const [orderedDrafts, setOrderedDrafts] = useState<Record<string, string>>({})
   const [orderedErrors, setOrderedErrors] = useState<Record<string, string>>({})
   const [submitWarningOpen, setSubmitWarningOpen] = useState(false)
+  const [timerStarted, setTimerStarted] = useState(false)
+  const [draftRestored, setDraftRestored] = useState(false)
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error" | "closed">("idle")
+  const [exiting, setExiting] = useState(false)
+  const answersRef = useRef(answers)
+  const lastSavedRef = useRef<string | null>(null)
+  const saveInFlightRef = useRef<Promise<SaveResult> | null>(null)
+  const submittedRef = useRef(false)
+  const saveDraftRef = useRef<() => Promise<SaveResult>>(async () => "saved")
 
   const question = assessment.questions[currentQuestion]
   const currentAnswer = answers[currentQuestion]
@@ -319,9 +344,12 @@ export function AssessmentInterface({ assessment, course }: AssessmentInterfaceP
   }
 
   useEffect(() => {
-    if (started && !startTime) {
+    if (started && !timerStarted) {
+      setTimerStarted(true)
       const now = new Date().toISOString()
-      setStartTime(now)
+      if (!startTime) setStartTime(now)
+      // Only changes made from here on need saving.
+      lastSavedRef.current = JSON.stringify(answersRef.current)
 
       if (assessment.type === "assignment") {
         if (assessment.dueDate) {
@@ -334,7 +362,55 @@ export function AssessmentInterface({ assessment, course }: AssessmentInterfaceP
         setTimeLeft(assessment.timeLimit * 60)
       }
     }
-  }, [started, startTime, assessment.type, assessment.timeLimit, assessment.dueDate])
+  }, [started, timerStarted, startTime, assessment.type, assessment.timeLimit, assessment.dueDate])
+
+  // Bring back an assignment's saved answers before the student continues.
+  useEffect(() => {
+    if (!isAssignment || draftRestored || draft === undefined || started) return
+    setDraftRestored(true)
+    if (!draft) return
+    setAnswers((prev) =>
+      prev.map((answer) => {
+        const saved = draft.answers.find(
+          (item) => item.questionId === answer.questionId && item.type === answer.type,
+        )
+        if (!saved) return answer
+        if (answer.type === "file") {
+          const isStoredFile = typeof saved.value === "object" && saved.value !== null && !Array.isArray(saved.value)
+          return { ...answer, value: isStoredFile ? (saved.value as StoredFileAnswer) : null }
+        }
+        return { ...answer, value: saved.value as LocalAnswer["value"] }
+      }),
+    )
+    setStartTime(draft.startedAt)
+  }, [isAssignment, draftRestored, draft, started])
+
+  useEffect(() => {
+    answersRef.current = answers
+  }, [answers])
+
+  // Save about a second after the student stops changing answers.
+  useEffect(() => {
+    if (!isAssignment || !started || submittedRef.current) return
+    const timer = window.setTimeout(() => void saveDraftRef.current(), 1000)
+    return () => window.clearTimeout(timer)
+  }, [answers, started, isAssignment])
+
+  // Also save when the student leaves: another tab, closing the page, or navigating away.
+  useEffect(() => {
+    if (!isAssignment) return
+    const onHide = () => {
+      if (document.visibilityState === "hidden") void saveDraftRef.current()
+    }
+    const onPageHide = () => void saveDraftRef.current()
+    document.addEventListener("visibilitychange", onHide)
+    window.addEventListener("pagehide", onPageHide)
+    return () => {
+      document.removeEventListener("visibilitychange", onHide)
+      window.removeEventListener("pagehide", onPageHide)
+      void saveDraftRef.current()
+    }
+  }, [isAssignment])
 
   useEffect(() => {
     if (started && timeLeft !== null && timeLeft > 0) {
@@ -351,9 +427,101 @@ export function AssessmentInterface({ assessment, course }: AssessmentInterfaceP
     }
   }, [started, timeLeft])
 
+  // Uploads newly chosen files and returns the answers in the shape the server stores.
+  const toStoredAnswers = (list: LocalAnswer[]) =>
+    Promise.all(
+      list.map(async (a) => {
+        if (a.type === "file" && a.value && typeof a.value === "object" && "file" in a.value) {
+          const local = a.value as LocalFileAnswer
+          const postUrl = await generateUploadUrl()
+          const result = await fetch(postUrl, {
+            method: "POST",
+            headers: { "Content-Type": local.fileType || "application/octet-stream" },
+            body: local.file,
+          })
+          if (!result.ok) throw new Error(`Upload failed for ${local.fileName}`)
+          const { storageId } = (await result.json()) as { storageId: Id<"_storage"> }
+          return {
+            ...a,
+            value: {
+              fileName: local.fileName,
+              fileType: local.fileType || "",
+              fileSize: local.fileSize,
+              storageId,
+              uploadedAt: new Date().toISOString(),
+            },
+          }
+        }
+        if (a.value === null || a.value === -1) {
+          return { ...a, value: a.type === "multiple-choice" ? -1 : "" }
+        }
+        return a
+      }),
+    )
+
+  const saveDraftNow = async (): Promise<SaveResult> => {
+    if (!isAssignment || !started || !startTime || submittedRef.current) return "saved"
+    if (saveInFlightRef.current) await saveInFlightRef.current
+    const current = answersRef.current
+    const snapshot = JSON.stringify(current)
+    if (snapshot === lastSavedRef.current) return "saved"
+
+    const run = (async (): Promise<SaveResult> => {
+      setSaveState("saving")
+      try {
+        const stored = await toStoredAnswers(current)
+        // Keep the uploaded copy of a file so it is not uploaded again.
+        if (current.some((a, i) => a.type === "file" && a.value !== stored[i].value)) {
+          setAnswers((prev) =>
+            prev.map((a, i) =>
+              a.type === "file" && a.value === current[i].value ? { ...a, value: stored[i].value as LocalAnswer["value"] } : a,
+            ),
+          )
+        }
+        const result = await saveDraft({ assessmentId: assessment._id, answers: stored as any, startedAt: startTime })
+        if (!result.saved) {
+          setSaveState("closed")
+          return "closed"
+        }
+        lastSavedRef.current = snapshot
+        setSaveState("saved")
+        return "saved"
+      } catch {
+        setSaveState("error")
+        return "error"
+      }
+    })()
+    saveInFlightRef.current = run
+    try {
+      return await run
+    } finally {
+      if (saveInFlightRef.current === run) saveInFlightRef.current = null
+    }
+  }
+
+  useEffect(() => {
+    saveDraftRef.current = saveDraftNow
+  })
+
+  const handleSaveAndExit = async () => {
+    setExiting(true)
+    const result = await saveDraftNow()
+    if (result === "saved") {
+      router.push(`/courses/${course._id}`)
+      return
+    }
+    setExiting(false)
+    alert(
+      result === "closed"
+        ? "The due date has passed, so these answers can no longer be saved. Submit them now to hand them in."
+        : "Your answers could not be saved. Check your connection and try again.",
+    )
+  }
+
   const handleSubmit = async (_autoSubmit = false) => {
     if (submitting) return
     setSubmitting(true)
+    submittedRef.current = true
     try {
       const gradedAnswers = answers.map((answer, index) => {
         const q = assessment.questions[index]
@@ -369,35 +537,7 @@ export function AssessmentInterface({ assessment, course }: AssessmentInterfaceP
       })
 
       // Upload any file answers to Convex storage and replace with FileSubmission shape.
-      const submittableAnswers = await Promise.all(
-        gradedAnswers.map(async (a) => {
-          if (a.type === "file" && a.value && typeof a.value === "object" && "file" in a.value) {
-            const local = a.value as LocalFileAnswer
-            const postUrl = await generateUploadUrl()
-            const result = await fetch(postUrl, {
-              method: "POST",
-              headers: { "Content-Type": local.fileType || "application/octet-stream" },
-              body: local.file,
-            })
-            if (!result.ok) throw new Error(`Upload failed for ${local.fileName}`)
-            const { storageId } = (await result.json()) as { storageId: Id<"_storage"> }
-            return {
-              ...a,
-              value: {
-                fileName: local.fileName,
-                fileType: local.fileType || "",
-                fileSize: local.fileSize,
-                storageId,
-                uploadedAt: new Date().toISOString(),
-              },
-            }
-          }
-          if (a.value === null || a.value === -1) {
-            return { ...a, value: a.type === "multiple-choice" ? -1 : "" }
-          }
-          return a
-        }),
-      )
+      const submittableAnswers = await toStoredAnswers(gradedAnswers)
 
       const attemptId = await submitAttempt({
         assessmentId: assessment._id,
@@ -405,9 +545,15 @@ export function AssessmentInterface({ assessment, course }: AssessmentInterfaceP
         startedAt: startTime || new Date().toISOString(),
       })
 
+      try {
+        if (startTime) window.localStorage.removeItem(`assignment-option-order:${assessment._id}:${startTime}`)
+      } catch {
+        // Nothing to clean up.
+      }
       router.push(`/courses/${course._id}/assessments/${assessment._id}/results?attemptId=${attemptId}`)
     } catch (err) {
       alert(`Submission failed: ${err instanceof Error ? err.message : "Unknown error"}`)
+      submittedRef.current = false
       setSubmitting(false)
     }
   }
@@ -453,6 +599,32 @@ export function AssessmentInterface({ assessment, course }: AssessmentInterfaceP
   }
 
   const handleStartAssessment = () => {
+    const sittingStart = startTime ?? new Date().toISOString()
+    setStartTime(sittingStart)
+    // An assignment the student comes back to keeps its option order (on the same device).
+    const resumeKey = isAssignment ? `assignment-option-order:${assessment._id}:${sittingStart}` : null
+    if (resumeKey) {
+      try {
+        const saved: unknown = JSON.parse(window.localStorage.getItem(resumeKey) ?? "null")
+        const fits =
+          Array.isArray(saved) &&
+          saved.length === assessment.questions.length &&
+          saved.every(
+            (order, index) =>
+              Array.isArray(order) &&
+              order.length ===
+                (hasShuffledOptions(assessment.questions[index]) ? assessment.questions[index].options?.length ?? 0 : 0),
+          )
+        if (fits) {
+          setShuffledOrders(saved as number[][])
+          setStarted(true)
+          return
+        }
+      } catch {
+        // Fall back to a fresh order.
+      }
+    }
+
     const storageKey = `assessment-option-order:${assessment._id}`
     let previousOrders: number[][] = []
     try {
@@ -473,6 +645,7 @@ export function AssessmentInterface({ assessment, course }: AssessmentInterfaceP
     setShuffledOrders(nextOrders)
     try {
       window.sessionStorage.setItem(storageKey, JSON.stringify(nextOrders))
+      if (resumeKey) window.localStorage.setItem(resumeKey, JSON.stringify(nextOrders))
     } catch {
       // Shuffling still works when browser storage is unavailable.
     }
@@ -536,10 +709,15 @@ export function AssessmentInterface({ assessment, course }: AssessmentInterfaceP
                     <li>The timer will start when you begin</li>
                     <li>Your answers will auto-submit when time runs out</li>
                   </>
-                ) : assessment.dueDate ? (
-                  <li>Submit before the due date to avoid late penalty</li>
                 ) : (
-                  <li>There is no time limit, so work at your own pace</li>
+                  <>
+                    <li>Your answers are saved as you go, so you can leave and come back to finish</li>
+                    {assessment.dueDate ? (
+                      <li>Anything unfinished is submitted automatically at the due date</li>
+                    ) : (
+                      <li>There is no time limit, so work at your own pace</li>
+                    )}
+                  </>
                 )}
                 <li>You can navigate between questions</li>
                 <li>You can skip a question and return to it before submitting</li>
@@ -547,8 +725,25 @@ export function AssessmentInterface({ assessment, course }: AssessmentInterfaceP
               </ul>
             </div>
 
-            <Button onClick={handleStartAssessment} size="lg" className="w-full">
-              Start {assessment.type === "quiz" ? "Quiz" : assessment.type === "assignment" ? "Assignment" : "Test"}
+            {isAssignment && draft && (
+              <div className="flex items-start gap-3 rounded-lg border border-emerald-300 bg-emerald-50 p-4 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100">
+                <Save className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+                <p className="text-sm">
+                  You have saved answers: {answeredCount} of {assessment.questions.length} questions answered,
+                  last saved {new Date(draft.updatedAt).toLocaleString()}.
+                </p>
+              </div>
+            )}
+
+            <Button
+              onClick={handleStartAssessment}
+              size="lg"
+              className="w-full"
+              disabled={isAssignment && draft === undefined}
+            >
+              {isAssignment && draft
+                ? "Continue Assignment"
+                : `Start ${assessment.type === "quiz" ? "Quiz" : assessment.type === "assignment" ? "Assignment" : "Test"}`}
             </Button>
           </CardContent>
         </Card>
@@ -561,24 +756,51 @@ export function AssessmentInterface({ assessment, course }: AssessmentInterfaceP
 
   return (
     <main className="flex-1 container mx-auto px-4 py-8 max-w-3xl">
-      <div className="mb-6 flex items-center justify-between">
-        <div>
-          <div className="flex items-center gap-3">
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <h2 className="text-2xl font-bold">{assessment.title}</h2>
             {getAssessmentTypeBadge()}
           </div>
           <p className="text-sm text-muted-foreground">
             Question {currentQuestion + 1} of {assessment.questions.length}
           </p>
+          {isAssignment && (
+            <p
+              className={cn(
+                "text-xs",
+                saveState === "error" || saveState === "closed" ? "text-destructive" : "text-muted-foreground",
+              )}
+              aria-live="polite"
+            >
+              {saveState === "saving"
+                ? "Saving…"
+                : saveState === "saved"
+                  ? "All answers saved"
+                  : saveState === "error"
+                    ? "Couldn't save. Check your connection."
+                    : saveState === "closed"
+                      ? "The due date has passed. Submit to hand in your answers."
+                      : "Answers are saved as you go"}
+            </p>
+          )}
         </div>
-        {timeLeft !== null && (
-          <div className="flex items-center gap-2 text-lg font-semibold">
-            <Clock className="w-5 h-5" />
-            <span className={timeLeft < 300 && assessment.type !== "assignment" ? "text-destructive" : ""}>
-              {formatTime(timeLeft)}
-            </span>
-          </div>
-        )}
+        <div className="flex shrink-0 items-center justify-between gap-3 sm:flex-col sm:items-end sm:gap-2">
+          {timeLeft !== null && (
+            <div className="flex items-center gap-2 text-lg font-semibold">
+              <Clock className="w-5 h-5" />
+              <span className={timeLeft < 300 && assessment.type !== "assignment" ? "text-destructive" : ""}>
+                {formatTime(timeLeft)}
+              </span>
+            </div>
+          )}
+          {isAssignment && (
+            <Button variant="outline" size="sm" onClick={handleSaveAndExit} disabled={exiting || submitting}>
+              <Save className="mr-2 h-4 w-4" />
+              {exiting ? "Saving…" : "Save and exit"}
+            </Button>
+          )}
+        </div>
       </div>
 
       <Progress
