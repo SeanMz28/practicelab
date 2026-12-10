@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { useRouter, usePathname } from "next/navigation"
 import { Button } from "@/components/ui/button"
-import { GraduationCap, LogOut, ClipboardCheck, Eye } from "lucide-react"
+import { LogOut, ClipboardCheck, Eye, LayoutDashboard, BarChart3, BookOpen, Users } from "lucide-react"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,12 +14,14 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
-import { useEffect } from "react"
+import { useEffect, type ReactNode } from "react"
 import { useConvexAuth, useQuery } from "convex/react"
 import { api } from "@/convex/_generated/api"
 import { authClient } from "@/lib/auth-client"
 import { useViewMode } from "@/hooks/use-view-mode"
 import { ThemeRadioItems } from "@/components/theme-toggle"
+import { Logo } from "@/components/brand/logo"
+import { cn } from "@/lib/utils"
 
 export function DashboardHeader() {
   const router = useRouter()
@@ -57,6 +59,24 @@ export function DashboardHeader() {
 
   if (isAuthLoading || !isAuthenticated || !me) return null
 
+  // A nav link styled as a pill; the current page gets a tinted background.
+  const navLink = (href: string, label: string, Icon: typeof BookOpen, active: boolean, extra?: ReactNode) => (
+    <Link
+      href={href}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "relative inline-flex h-9 items-center gap-2 rounded-full px-3 text-sm font-medium transition-colors sm:px-4",
+        active
+          ? "bg-primary/10 text-primary"
+          : "text-muted-foreground hover:bg-muted hover:text-foreground",
+      )}
+    >
+      <Icon className="size-4" />
+      <span className="sr-only sm:not-sr-only">{label}</span>
+      {extra}
+    </Link>
+  )
+
   const displayName = me.username || me.name || me.email
   const initials = displayName
     .split(" ")
@@ -66,55 +86,41 @@ export function DashboardHeader() {
     .slice(0, 2)
 
   return (
-    <header className="border-b bg-card sticky top-0 z-50">
-      <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-        <Link href={showTutorView ? "/tutor/grading" : "/dashboard"} className="flex items-center gap-2">
-          <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-            <GraduationCap className="w-5 h-5 text-primary-foreground" />
-          </div>
-          <span className="text-xl font-bold">Practice Lab</span>
+    <header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-lg">
+      <div className="container mx-auto flex items-center justify-between gap-3 px-4 py-3">
+        <Link href={showTutorView ? "/tutor/grading" : "/dashboard"} aria-label="Practice Lab home">
+          <Logo compactOnMobile />
         </Link>
 
-        <nav className="flex items-center gap-4">
+        <nav className="flex items-center gap-1 sm:gap-2">
           {showTutorView ? (
             <>
-              <Link href="/tutor/courses">
-                <Button variant={pathname.startsWith("/tutor/courses") ? "default" : "ghost"}>Courses</Button>
-              </Link>
-              <Link href="/tutor/grading">
-                <Button variant={pathname.startsWith("/tutor/grading") ? "default" : "ghost"} className="relative">
-                  <ClipboardCheck className="w-4 h-4 mr-2" />
-                  Grading
-                  {pendingCount > 0 && (
-                    <Badge
-                      variant="destructive"
-                      className="ml-2 px-1.5 py-0 h-5 min-w-5 flex items-center justify-center"
-                    >
-                      {pendingCount}
-                    </Badge>
-                  )}
-                </Button>
-              </Link>
-              <Link href="/tutor/students">
-                <Button variant={pathname.startsWith("/tutor/students") ? "default" : "ghost"}>Students</Button>
-              </Link>
+              {navLink("/tutor/courses", "Courses", BookOpen, pathname.startsWith("/tutor/courses"))}
+              {navLink(
+                "/tutor/grading",
+                "Grading",
+                ClipboardCheck,
+                pathname.startsWith("/tutor/grading"),
+                pendingCount > 0 && (
+                  <Badge variant="destructive" className="flex h-5 min-w-5 items-center justify-center px-1.5 py-0">
+                    {pendingCount}
+                  </Badge>
+                ),
+              )}
+              {navLink("/tutor/students", "Students", Users, pathname.startsWith("/tutor/students"))}
             </>
           ) : (
             <>
-              <Link href="/dashboard">
-                <Button variant={pathname === "/dashboard" ? "default" : "ghost"}>Dashboard</Button>
-              </Link>
-              <Link href="/grades">
-                <Button variant={pathname === "/grades" ? "default" : "ghost"}>Grades</Button>
-              </Link>
+              {navLink("/dashboard", "Dashboard", LayoutDashboard, pathname === "/dashboard")}
+              {navLink("/grades", "Grades", BarChart3, pathname === "/grades")}
             </>
           )}
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="relative h-10 w-10 rounded-full">
-                <Avatar>
-                  <AvatarFallback className="bg-primary text-primary-foreground">{initials}</AvatarFallback>
+              <Button variant="ghost" className="relative ml-1 h-10 w-10 rounded-full" aria-label="Account menu">
+                <Avatar className="ring-2 ring-primary/15">
+                  <AvatarFallback className="bg-brand-gradient font-semibold text-white">{initials}</AvatarFallback>
                 </Avatar>
               </Button>
             </DropdownMenuTrigger>

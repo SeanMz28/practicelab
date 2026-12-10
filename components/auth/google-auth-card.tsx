@@ -53,7 +53,7 @@ export function GoogleAuthCard({ title, description }: GoogleAuthCardProps) {
   }
 
   return (
-    <Card className="overflow-hidden shadow-sm">
+    <Card className="overflow-hidden rounded-2xl shadow-lg shadow-blue-900/5">
       <div className="h-1 bg-gradient-to-r from-blue-500 via-red-500 to-yellow-400" />
       <CardHeader>
         <CardTitle>{title}</CardTitle>

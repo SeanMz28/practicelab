@@ -1,7 +1,8 @@
 "use client"
 
 import { Card, CardContent } from "@/components/ui/card"
-import { CheckCircle2 } from "lucide-react"
+import { Clock, ListChecks } from "lucide-react"
+import { cn } from "@/lib/utils"
 import { useQuery } from "convex/react"
 import { api } from "@/convex/_generated/api"
 
@@ -39,36 +40,57 @@ export function RecentActivity() {
 
   if (recent.length === 0) {
     return (
-      <Card>
-        <CardContent className="p-6 text-center text-muted-foreground">
-          <p>No recent activity</p>
-          <p className="text-xs mt-1">Start taking assessments to see your activity here</p>
+      <Card className="rounded-2xl">
+        <CardContent className="p-8 text-center text-muted-foreground">
+          <span className="mx-auto mb-3 flex size-12 items-center justify-center rounded-full bg-muted">
+            <ListChecks className="size-6" />
+          </span>
+          <p className="font-medium text-foreground">No activity yet</p>
+          <p className="mt-1 text-sm">Your finished quizzes and assignments will show up here.</p>
         </CardContent>
       </Card>
     )
   }
 
   return (
-    <Card>
-      <CardContent className="p-6">
-        <div className="space-y-4">
+    <Card className="rounded-2xl py-2">
+      <CardContent className="px-2">
+        <ul>
           {recent.map((activity) => (
-            <div key={activity.id} className="flex items-start gap-3 pb-4 border-b last:border-0 last:pb-0">
-              <div className="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
-                <CheckCircle2 className="w-4 h-4 text-primary" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="font-medium text-sm truncate">{activity.title}</p>
-                <p className="text-xs text-muted-foreground mt-1">
-                  {activity.course}
-                  {activity.score !== null && ` • Score: ${activity.score}%`}
+            <li key={activity.id} className="flex items-center gap-3 rounded-xl px-3 py-3">
+              <ScorePill score={activity.score} />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium">{activity.title}</p>
+                <p className="truncate text-xs text-muted-foreground">{activity.course}</p>
+                <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
+                  <Clock className="size-3" />
+                  {activity.date}
                 </p>
-                <p className="text-xs text-muted-foreground mt-1">{activity.date}</p>
               </div>
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       </CardContent>
     </Card>
+  )
+}
+
+// The score in a coloured circle: green from 75%, amber from 50%, red below; grey while it is being marked.
+function ScorePill({ score }: { score: number | null }) {
+  const tone =
+    score === null
+      ? "bg-muted text-muted-foreground"
+      : score >= 75
+        ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400"
+        : score >= 50
+          ? "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400"
+          : "bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-400"
+  return (
+    <span
+      className={cn("flex size-12 shrink-0 items-center justify-center rounded-xl text-sm font-bold tabular-nums", tone)}
+      title={score === null ? "Waiting to be marked" : `Score: ${score}%`}
+    >
+      {score === null ? "…" : `${score}%`}
+    </span>
   )
 }
