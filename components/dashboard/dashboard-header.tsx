@@ -44,10 +44,15 @@ export function DashboardHeader() {
     router.push("/")
   }
 
+  // Switching view keeps the current page. Only tutor pages have no student version, so
+  // switching to student view there goes to the course page (from Manage) or the dashboard.
   const handleToggleView = () => {
     const next = showTutorView ? "student" : "tutor"
     setViewMode(next)
-    router.push(next === "tutor" ? "/tutor/grading" : "/dashboard")
+    if (next === "student" && (pathname === "/tutor" || pathname.startsWith("/tutor/"))) {
+      const managedCourse = pathname.match(/^\/tutor\/courses\/([^/]+)\/manage/)
+      router.push(managedCourse ? `/courses/${managedCourse[1]}` : "/dashboard")
+    }
   }
 
   if (isAuthLoading || !isAuthenticated || !me) return null
