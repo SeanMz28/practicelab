@@ -9,6 +9,7 @@ import { AssessmentInterface } from "@/components/assessment/assessment-interfac
 import { PasswordGate } from "@/components/access/password-gate"
 import { AssessmentPageLoading } from "@/components/loading/loading-states"
 import { LockedContent } from "@/components/access/locked-content"
+import { useRecordView } from "@/hooks/use-record-view"
 
 interface AssessmentPageProps {
   params: Promise<{
@@ -69,6 +70,8 @@ function UnlockedAssessment({
   course: Doc<"courses">
 }) {
   const assessment = useQuery(api.assessments.get, { id: assessmentId })
+  // Opening counts even if the student never starts it; attempts record the rest.
+  useRecordView("assessment", assessment ? assessmentId : null)
   if (assessment === undefined) {
     return <AssessmentPageLoading />
   }

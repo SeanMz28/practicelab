@@ -22,6 +22,7 @@ import { api } from "@/convex/_generated/api"
 import type { Doc, Id } from "@/convex/_generated/dataModel"
 import { LockStatusBadge } from "@/components/access/lock-status-badge"
 import { HiddenStatusBadge } from "@/components/access/hidden-status-badge"
+import { ItemViews } from "@/components/tutor/item-views"
 import { cn } from "@/lib/utils"
 import { MathText } from "@/components/assessment/math-text"
 import { MathInput, MathTextarea } from "@/components/tutor/math-fields"
@@ -281,6 +282,7 @@ function toDateTimeInputValue(stored: string | undefined) {
 
 export function AssessmentsManager({ courseId }: AssessmentsManagerProps) {
   const assessments = useQuery(api.assessments.listByCourse, { courseId }) ?? []
+  const activity = useQuery(api.views.courseActivity, { courseId })
   const createAssessment = useMutation(api.assessments.create)
   const updateAssessment = useMutation(api.assessments.update)
   const removeAssessment = useMutation(api.assessments.remove)
@@ -1496,6 +1498,9 @@ export function AssessmentsManager({ courseId }: AssessmentsManagerProps) {
                     </div>
                   ) : null}
                   <span className="text-xs">Created {new Date(assessment.createdAt).toLocaleDateString()}</span>
+                </div>
+                <div className="mt-4 border-t pt-3">
+                  <ItemViews activity={activity} itemType="assessment" itemId={assessment._id} />
                 </div>
               </CardContent>
             </Card>

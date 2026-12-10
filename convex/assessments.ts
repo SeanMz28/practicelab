@@ -10,6 +10,7 @@ import {
   isResourcePasswordProtected,
   removeResourceAccess,
 } from "./access"
+import { removeItemViews } from "./views"
 
 const dataDisplayValidator = v.object({
   type: v.union(
@@ -236,6 +237,7 @@ export const remove = mutation({
   handler: async (ctx, args) => {
     await requireTutor(ctx)
     await removeResourceAccess(ctx, "assessment", args.id)
+    await removeItemViews(ctx, "assessment", args.id)
     const drafts = await ctx.db
       .query("assessmentDrafts")
       .withIndex("by_assessmentId", (q) => q.eq("assessmentId", args.id))

@@ -9,6 +9,7 @@ import {
   isResourcePasswordProtected,
   removeResourceAccess,
 } from "./access"
+import { removeItemViews } from "./views"
 
 export const listByCourse = query({
   args: { courseId: v.id("courses") },
@@ -130,6 +131,7 @@ export const remove = mutation({
   handler: async (ctx, args) => {
     await requireTutor(ctx)
     await removeResourceAccess(ctx, "note", args.id)
+    await removeItemViews(ctx, "note", args.id)
     await ctx.db.delete(args.id)
   },
 })

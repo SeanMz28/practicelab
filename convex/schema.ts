@@ -146,6 +146,21 @@ export default defineSchema({
     .index("by_assessmentId", ["assessmentId"])
     .index("by_userId", ["userId"]),
 
+  // A student opening a note or assessment page: one row per student and item, written by
+  // views.record. Tutors (student view included) are never recorded.
+  contentViews: defineTable({
+    userId: v.string(),
+    courseId: v.id("courses"),
+    itemType: v.union(v.literal("note"), v.literal("assessment")),
+    itemId: v.string(),
+    firstViewedAt: v.string(),
+    lastViewedAt: v.string(),
+    viewCount: v.number(),
+  })
+    .index("by_user_item", ["userId", "itemType", "itemId"])
+    .index("by_item", ["itemType", "itemId"])
+    .index("by_courseId", ["courseId"]),
+
   accessCredentials: defineTable({
     resourceType: v.union(
       v.literal("course"),

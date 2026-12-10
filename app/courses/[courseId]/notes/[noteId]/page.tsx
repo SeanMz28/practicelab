@@ -12,6 +12,7 @@ import { ArrowLeft, Calendar } from "lucide-react"
 import { PasswordGate } from "@/components/access/password-gate"
 import { NotePageLoading } from "@/components/loading/loading-states"
 import { LockedContent } from "@/components/access/locked-content"
+import { useRecordView } from "@/hooks/use-record-view"
 
 interface NotePageProps {
   params: Promise<{
@@ -64,6 +65,7 @@ function NoteAccess({ noteId, course }: { noteId: Id<"notes">; course: Doc<"cour
 
 function UnlockedNote({ noteId, course }: { noteId: Id<"notes">; course: Doc<"courses"> }) {
   const note = useQuery(api.notes.get, { id: noteId })
+  useRecordView("note", note ? noteId : null)
   if (note === undefined) return <NotePageLoading />
   if (note === null) return <p className="text-muted-foreground">Note not found.</p>
 

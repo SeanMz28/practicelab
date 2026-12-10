@@ -23,6 +23,7 @@ import { api } from "@/convex/_generated/api"
 import type { Doc, Id } from "@/convex/_generated/dataModel"
 import { LockStatusBadge } from "@/components/access/lock-status-badge"
 import { HiddenStatusBadge } from "@/components/access/hidden-status-badge"
+import { ItemViews } from "@/components/tutor/item-views"
 
 interface NotesManagerProps {
   courseId: Id<"courses">
@@ -32,6 +33,7 @@ type NoteWithAccess = Doc<"notes"> & { passwordProtected: boolean }
 
 export function NotesManager({ courseId }: NotesManagerProps) {
   const notes = useQuery(api.notes.listByCourseForTutor, { courseId }) ?? []
+  const activity = useQuery(api.views.courseActivity, { courseId })
   const createNote = useMutation(api.notes.create)
   const updateNote = useMutation(api.notes.update)
   const removeNote = useMutation(api.notes.remove)
@@ -295,6 +297,9 @@ export function NotesManager({ courseId }: NotesManagerProps) {
               </CardHeader>
               <CardContent>
                 <div className="text-sm text-muted-foreground line-clamp-2">{note.content.substring(0, 150)}...</div>
+                <div className="mt-4 border-t pt-3">
+                  <ItemViews activity={activity} itemType="note" itemId={note._id} />
+                </div>
               </CardContent>
             </Card>
           ))
