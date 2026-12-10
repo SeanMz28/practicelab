@@ -1,4 +1,6 @@
 import { apm2611Week1Notes } from "./apm2611-week1-notes"
+import { mat2612Week1Assignments } from "./mat2612-week1-assignments"
+import { mat2612Week1Notes } from "./mat2612-week1-notes"
 
 export interface User {
   id: string
@@ -20,6 +22,7 @@ export interface Note {
   courseId: string
   title: string
   content: string
+  hidden?: boolean // Left out of every student view until a tutor shows it
   createdAt: string
   updatedAt: string
 }
@@ -168,6 +171,13 @@ export const dummyCourses: Course[] = [
     code: "APM2611",
     description: "UNISA APM2611 exam preparation: first-order equations, modelling, higher-order equations, Laplace transforms and Fourier series.",
     color: "bg-teal-600",
+  },
+  {
+    id: "11",
+    name: "Introduction to Discrete Mathematics",
+    code: "MAT2612",
+    description: "UNISA MAT2612 exam preparation: induction, counting, the pigeonhole principle, relations, functions, permutations, partial orders, lattices and Boolean algebra.",
+    color: "bg-sky-600",
   },
 ]
 
@@ -1509,6 +1519,7 @@ Memorize all **66 books of the Bible in order**: the 39 books of the Old Testame
     updatedAt: "2026-10-24T10:00:00Z",
   },
   ...apm2611Week1Notes,
+  ...mat2612Week1Notes,
 ]
 
 const wordOfGodStudyQuiz: Assessment = {
@@ -7505,6 +7516,7 @@ export const dummyAssessments: Assessment[] = [
   booksOfTheBibleQuiz,
   grade4DataHandlingQuiz,
   ...apm2611Week1Quizzes,
+  ...mat2612Week1Assignments,
   {
     id: "pc-test-1",
     courseId: "6",

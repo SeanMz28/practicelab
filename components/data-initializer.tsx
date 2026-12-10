@@ -217,6 +217,43 @@ export function DataInitializer() {
             })
           }
         }
+
+        const dmCourse = dummyCourses.find((c) => c.code === "MAT2612")
+        if (dmCourse) {
+          const course = {
+            name: dmCourse.name,
+            code: dmCourse.code,
+            description: dmCourse.description,
+            color: dmCourse.color,
+          }
+          for (const note of dummyNotes.filter((n) => n.courseId === dmCourse.id)) {
+            await ensureCourseWithNote({
+              course,
+              note: {
+                title: note.title,
+                content: note.content,
+                hidden: note.hidden,
+                createdAt: note.createdAt,
+                updatedAt: note.updatedAt,
+              },
+            })
+          }
+          for (const assignment of dummyAssessments.filter((a) => a.courseId === dmCourse.id)) {
+            await ensureCourseWithAssessment({
+              course,
+              assessment: {
+                title: assignment.title,
+                description: assignment.description,
+                type: assignment.type,
+                questions: assignment.questions,
+                timeLimit: assignment.timeLimit,
+                dueDate: assignment.dueDate,
+                hidden: assignment.hidden,
+                createdAt: assignment.createdAt,
+              },
+            })
+          }
+        }
       })
       .catch((err) => {
         console.error("Seed failed", err)

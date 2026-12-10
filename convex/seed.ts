@@ -243,6 +243,7 @@ export const ensureCourseWithNote = mutation({
     note: v.object({
       title: v.string(),
       content: v.string(),
+      hidden: v.optional(v.boolean()),
       createdAt: v.string(),
       updatedAt: v.string(),
     }),
