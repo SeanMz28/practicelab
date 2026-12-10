@@ -15,7 +15,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
-import { Plus, Pencil, Trash2, BookOpen } from "lucide-react"
+import { Plus, Pencil, Trash2, BookOpen, Users } from "lucide-react"
 import Link from "next/link"
 import { useQuery, useMutation } from "convex/react"
 import { api } from "@/convex/_generated/api"
@@ -27,6 +27,8 @@ type CourseWithAccess = Doc<"courses"> & { passwordProtected: boolean }
 
 export default function TutorCoursesPage() {
   const courses = useQuery(api.courses.listForTutor) ?? []
+  const enrolments = useQuery(api.enrolments.listForTutor)
+  const enrolledCount = (courseId: string) => enrolments?.filter((e) => e.courseId === courseId).length ?? 0
   const createCourse = useMutation(api.courses.create)
   const updateCourse = useMutation(api.courses.update)
   const removeCourse = useMutation(api.courses.remove)
@@ -258,7 +260,13 @@ export default function TutorCoursesPage() {
                 </div>
               </CardHeader>
               <CardContent className="pt-4">
-                <p className="text-sm text-muted-foreground mb-4">{course.description}</p>
+                <p className="text-sm text-muted-foreground mb-3">{course.description}</p>
+                <p className="mb-4 flex items-center gap-1.5 text-sm text-muted-foreground">
+                  <Users className="size-4" />
+                  {enrolments === undefined
+                    ? "Counting students…"
+                    : `${enrolledCount(course._id)} student${enrolledCount(course._id) === 1 ? "" : "s"} enrolled`}
+                </p>
                 <div className="flex items-center gap-2">
                   <Link href={`/tutor/courses/${course._id}/manage`} className="flex-1">
                     <Button variant="outline" className="w-full bg-transparent">

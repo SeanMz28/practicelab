@@ -1,8 +1,9 @@
 "use client"
 
 import Link from "next/link"
-import { ArrowRight, BookOpen, LockKeyhole } from "lucide-react"
+import { ArrowRight, BookOpen, LockKeyhole, UserRoundX } from "lucide-react"
 import { useQuery } from "convex/react"
+import type { FunctionReturnType } from "convex/server"
 import { api } from "@/convex/_generated/api"
 import { CourseGridLoading } from "@/components/loading/loading-states"
 import { LockStatusBadge } from "@/components/access/lock-status-badge"
@@ -24,6 +25,53 @@ export function CourseGrid() {
     )
   }
 
+  const enrolled = courses.filter((course) => course.enrolled)
+  const others = courses.filter((course) => !course.enrolled)
+
+  return (
+    <div className="space-y-8">
+      {enrolled.length === 0 ? (
+        <div className="rounded-2xl border border-dashed bg-card p-8 text-center sm:p-10">
+          <span className="mx-auto mb-3 flex size-12 items-center justify-center rounded-full bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-400">
+            <UserRoundX className="size-6" />
+          </span>
+          <p className="font-semibold">You&apos;re not enrolled in any courses yet</p>
+          <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
+            Your tutor enrols you in your courses. Once they do, they&apos;ll show up here and you can start learning.
+          </p>
+        </div>
+      ) : (
+        <EnrolledCourses courses={enrolled} />
+      )}
+
+      {others.length > 0 && (
+        <div>
+          <h3 className="font-semibold">Other courses</h3>
+          <p className="mb-3 text-sm text-muted-foreground">You&apos;re not enrolled in these. Ask your tutor if you&apos;d like to join one.</p>
+          <ul className="divide-y overflow-hidden rounded-2xl border bg-card shadow-sm">
+            {others.map((course) => (
+              <li key={course._id} className="flex items-center gap-3 px-4 py-3">
+                <span className={cn("size-3 shrink-0 rounded-full", course.color)} />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium">{course.name}</p>
+                  <p className="text-xs text-muted-foreground">{course.code}</p>
+                </div>
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
+                  <LockKeyhole className="size-3" />
+                  Not enrolled
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  )
+}
+
+type StudentCourse = NonNullable<FunctionReturnType<typeof api.courses.list>>[number]
+
+function EnrolledCourses({ courses }: { courses: StudentCourse[] }) {
   return (
     <div className="grid gap-5 sm:grid-cols-2">
       {courses.map((course) => {

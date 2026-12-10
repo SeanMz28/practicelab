@@ -25,7 +25,9 @@ function StatCard({ label, value, icon: Icon, tint }: { label: string; value: st
 
 export function StatsCards() {
   const courses = useQuery(api.courses.list) ?? []
+  // Only work in enrolled courses comes back, so every number here is about those courses.
   const attempts = useQuery(api.attempts.listForCurrentUser) ?? []
+  const enrolledCount = courses.filter((course) => course.enrolled).length
 
   const graded = attempts.filter((a) => a.score !== null)
   const averageScore =
@@ -34,8 +36,8 @@ export function StatsCards() {
   return (
     <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
       <StatCard
-        label="Courses"
-        value={courses.length}
+        label="Enrolled courses"
+        value={enrolledCount}
         icon={BookOpen}
         tint="bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-400"
       />

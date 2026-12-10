@@ -4,6 +4,8 @@ import { isTutor, requireTutor } from "./users"
 import {
   configureResourcePassword,
   getResourceAccessStatus,
+  getViewer,
+  isEnrolledIn,
   isResourcePasswordProtected,
   removeResourceAccess,
 } from "./access"
@@ -20,15 +22,21 @@ async function withPasswordStatus<T extends { _id: string }>(
   }
 }
 
+// A course as a student sees it. `enrolled` says whether they can open it; tutors count as
+// enrolled in every course, so a tutor's student view shows them all.
 async function withStudentAccess<T extends { _id: string; locked?: boolean; hidden?: boolean }>(
   ctx: Parameters<typeof getResourceAccessStatus>[0],
   course: T,
 ) {
-  const access = await getResourceAccessStatus(ctx, "course", course._id)
+  const [access, viewer] = await Promise.all([
+    getResourceAccessStatus(ctx, "course", course._id),
+    getViewer(ctx),
+  ])
   return {
     ...course,
     locked: course.locked ?? false,
     hidden: course.hidden ?? false,
+    enrolled: isEnrolledIn(viewer, course._id),
     passwordProtected: access.passwordProtected,
     passwordLocked: !access.unlocked,
   }
@@ -117,6 +125,11 @@ export const remove = mutation({
   handler: async (ctx, args) => {
     await requireTutor(ctx)
     await removeResourceAccess(ctx, "course", args.id)
+    const enrolments = await ctx.db
+      .query("enrolments")
+      .withIndex("by_courseId", (q) => q.eq("courseId", args.id))
+      .collect()
+    for (const enrolment of enrolments) await ctx.db.delete(enrolment._id)
     await ctx.db.delete(args.id)
   },
 })

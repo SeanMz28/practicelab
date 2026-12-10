@@ -4,11 +4,12 @@ import { useParams } from "next/navigation"
 import { DashboardHeader } from "@/components/dashboard/dashboard-header"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { FileText, ClipboardList, FolderOpen, ArrowLeft } from "lucide-react"
+import { FileText, ClipboardList, FolderOpen, ArrowLeft, Users } from "lucide-react"
 import Link from "next/link"
 import { NotesManager } from "@/components/tutor/notes-manager"
 import { AssessmentsManager } from "@/components/tutor/assessments-manager"
 import { ResourcesManager } from "@/components/tutor/resources-manager"
+import { CourseStudentsManager } from "@/components/tutor/course-students-manager"
 import { useQuery } from "convex/react"
 import { api } from "@/convex/_generated/api"
 import type { Id } from "@/convex/_generated/dataModel"
@@ -55,18 +56,23 @@ export default function ManageCoursePage() {
         </div>
 
         <Tabs defaultValue="notes" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-3 max-w-md">
+          {/* Icons only from tablet width up, so the four tabs fit on a phone. */}
+          <TabsList className="grid w-full max-w-xl grid-cols-4">
             <TabsTrigger value="notes">
-              <FileText className="w-4 h-4 mr-2" />
+              <FileText className="mr-2 hidden h-4 w-4 sm:block" />
               Notes
             </TabsTrigger>
             <TabsTrigger value="assessments">
-              <ClipboardList className="w-4 h-4 mr-2" />
+              <ClipboardList className="mr-2 hidden h-4 w-4 sm:block" />
               Assessments
             </TabsTrigger>
             <TabsTrigger value="resources">
-              <FolderOpen className="w-4 h-4 mr-2" />
+              <FolderOpen className="mr-2 hidden h-4 w-4 sm:block" />
               Resources
+            </TabsTrigger>
+            <TabsTrigger value="students">
+              <Users className="mr-2 hidden h-4 w-4 sm:block" />
+              Students
             </TabsTrigger>
           </TabsList>
 
@@ -80,6 +86,10 @@ export default function ManageCoursePage() {
 
           <TabsContent value="resources">
             <ResourcesManager courseId={courseId} />
+          </TabsContent>
+
+          <TabsContent value="students">
+            <CourseStudentsManager courseId={courseId} courseCode={course.code} />
           </TabsContent>
         </Tabs>
       </main>

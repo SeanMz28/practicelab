@@ -13,6 +13,7 @@ import { QuizLeaderboard } from "@/components/assessment/quiz-leaderboard"
 import { AssessmentDataDisplay } from "@/components/assessment/data-display"
 import { MathText } from "@/components/assessment/math-text"
 import { ResultsPageLoading } from "@/components/loading/loading-states"
+import { NotEnrolled } from "@/components/access/not-enrolled"
 
 interface AssessmentResultsProps {
   courseId: string
@@ -57,6 +58,10 @@ export function AssessmentResults({ courseId, assessmentId, attemptId }: Assessm
     } catch (err) {
       alert(`Download failed: ${err instanceof Error ? err.message : "Unknown error"}`)
     }
+  }
+
+  if (course && !course.enrolled) {
+    return <NotEnrolled course={course} />
   }
 
   if (!attempt || !assessment || !course) {

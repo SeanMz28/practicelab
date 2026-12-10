@@ -14,6 +14,7 @@ import type * as attempts from "../attempts.js";
 import type * as auth from "../auth.js";
 import type * as cleanup from "../cleanup.js";
 import type * as courses from "../courses.js";
+import type * as enrolments from "../enrolments.js";
 import type * as files from "../files.js";
 import type * as http from "../http.js";
 import type * as notes from "../notes.js";
@@ -35,6 +36,7 @@ declare const fullApi: ApiFromModules<{
   auth: typeof auth;
   cleanup: typeof cleanup;
   courses: typeof courses;
+  enrolments: typeof enrolments;
   files: typeof files;
   http: typeof http;
   notes: typeof notes;

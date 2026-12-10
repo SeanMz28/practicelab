@@ -87,22 +87,26 @@ const attemptProgress: Record<Doc<"assessmentAttempts">["status"], AssessmentPro
 }
 
 /**
- * Who has opened what in a course, for tutors. `students` is everyone who has opened a note or
- * assessment in the course, or started or submitted one of its assessments (there is no
- * enrolment, so this is the course's class list). Tutors are left out everywhere.
+ * Who has opened what in a course, for tutors. `students` is the class list: the students
+ * enrolled in the course. Activity by anyone else (tutors, or students no longer enrolled) is
+ * left out.
  */
 export const courseActivity = query({
   args: { courseId: v.id("courses") },
   handler: async (ctx, args) => {
     await requireTutor(ctx)
 
-    const [views, assessments] = await Promise.all([
+    const [views, assessments, enrolments] = await Promise.all([
       ctx.db
         .query("contentViews")
         .withIndex("by_courseId", (q) => q.eq("courseId", args.courseId))
         .collect(),
       ctx.db
         .query("assessments")
+        .withIndex("by_courseId", (q) => q.eq("courseId", args.courseId))
+        .collect(),
+      ctx.db
+        .query("enrolments")
         .withIndex("by_courseId", (q) => q.eq("courseId", args.courseId))
         .collect(),
     ])
@@ -126,11 +130,7 @@ export const courseActivity = query({
       }),
     )
 
-    const userIds = new Set([
-      ...views.map((view) => view.userId),
-      ...attempts.map((attempt) => attempt.userId),
-      ...drafts.map((draft) => draft.userId),
-    ])
+    const userIds = new Set(enrolments.map((enrolment) => enrolment.userId))
     const students = (
       await Promise.all(
         Array.from(userIds).map(async (id) => {

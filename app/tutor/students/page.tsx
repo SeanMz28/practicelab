@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { useMemo, useState, type ReactNode } from "react"
 import { useQuery } from "convex/react"
-import { ArrowRight, CircleCheck, Clock, TrendingUp, Users, type LucideIcon } from "lucide-react"
+import { ArrowRight, CircleCheck, Clock, TrendingUp, UserPlus, Users } from "lucide-react"
 import { api } from "@/convex/_generated/api"
 import { DashboardHeader } from "@/components/dashboard/dashboard-header"
 import { Button } from "@/components/ui/button"
@@ -12,19 +12,11 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { AverageBars, type AverageBarRow } from "@/components/grades/average-bars"
 import { ScoreBadge } from "@/components/grades/grade-badges"
 import { StatTile } from "@/components/grades/stat-tile"
+import { StudentEnrolmentDialog, initials } from "@/components/tutor/enrolment"
 import { cn } from "@/lib/utils"
 import { assignableAssessments, average, buildGradeRows, isMarked, shortDate, summarize } from "@/lib/grades"
 
 const WEEK = 7 * 24 * 60 * 60 * 1000
-
-function initials(name: string) {
-  return name
-    .split(" ")
-    .map((part) => part[0])
-    .join("")
-    .toUpperCase()
-    .slice(0, 2)
-}
 
 export default function TutorStudentsPage() {
   const students = useQuery(api.users.listStudents)
@@ -32,20 +24,36 @@ export default function TutorStudentsPage() {
   const drafts = useQuery(api.attempts.listDraftsForTutor, {})
   const courses = useQuery(api.courses.listForTutor)
   const allAssessments = useQuery(api.assessments.listForTutor)
+  const enrolments = useQuery(api.enrolments.listForTutor)
   const [courseId, setCourseId] = useState("all")
   const [now] = useState(() => Date.now())
 
-  const data = useMemo(() => {
-    if (!students || !allAttempts || !drafts || !courses || !allAssessments) return null
-    const studentIds = new Set(students.map((student) => student.id))
-    // Tutors trying an assessment out are not students: leave their attempts out of every number.
-    const attempts = allAttempts.filter((attempt) => studentIds.has(attempt.userId))
-    const started = new Set([...attempts.map((a) => a.assessmentId), ...drafts.map((d) => d.assessmentId)])
-    const assessments = assignableAssessments(allAssessments, courses, started)
-    return { attempts, assessments }
-  }, [students, allAttempts, drafts, courses, allAssessments])
+  // Each student with only the work that counts: assessments, attempts and saved answers in the
+  // courses they are enrolled in. Tutors are not in `students`, so their test attempts drop out.
+  const perStudent = useMemo(() => {
+    if (!students || !allAttempts || !drafts || !courses || !allAssessments || !enrolments) return null
+    const courseOf = new Map(allAssessments.map((a) => [a._id as string, a.courseId as string]))
+    const enrolledIn = new Map<string, Set<string>>()
+    for (const enrolment of enrolments) {
+      const set = enrolledIn.get(enrolment.userId) ?? new Set<string>()
+      set.add(enrolment.courseId)
+      enrolledIn.set(enrolment.userId, set)
+    }
+    const open = new Set(assignableAssessments(allAssessments, courses).map((a) => a._id as string))
+    return students.map((student) => {
+      const enrolled = enrolledIn.get(student.id) ?? new Set<string>()
+      const counts = (assessmentId: string) => enrolled.has(courseOf.get(assessmentId) ?? "")
+      const attempts = allAttempts.filter((a) => a.userId === student.id && counts(a.assessmentId))
+      const ownDrafts = drafts.filter((d) => d.userId === student.id && counts(d.assessmentId))
+      const started = new Set([...attempts.map((a) => a.assessmentId as string), ...ownDrafts.map((d) => d.assessmentId as string)])
+      const assessments = allAssessments.filter(
+        (a) => enrolled.has(a.courseId) && (open.has(a._id) || started.has(a._id)),
+      )
+      return { student, enrolled, attempts, drafts: ownDrafts, assessments }
+    })
+  }, [students, allAttempts, drafts, courses, allAssessments, enrolments])
 
-  if (!data || !students || !drafts || !courses) {
+  if (!perStudent || !students || !courses) {
     return (
       <Shell>
         <div className="space-y-6" role="status" aria-label="Loading students">
@@ -61,38 +69,55 @@ export default function TutorStudentsPage() {
     )
   }
 
-  const coursesWithWork = courses.filter((course) => data.assessments.some((a) => a.courseId === course._id))
-  const scope = coursesWithWork.some((course) => course._id === courseId) ? courseId : "all"
-  const assessments = scope === "all" ? data.assessments : data.assessments.filter((a) => a.courseId === scope)
-  const inScope = new Set(assessments.map((a) => a._id))
-  const attempts = data.attempts.filter((attempt) => inScope.has(attempt.assessmentId))
+  const coursesWithStudents = courses.filter((course) => perStudent.some((p) => p.enrolled.has(course._id)))
+  const scope = coursesWithStudents.some((course) => course._id === courseId) ? courseId : "all"
+  // One course: only the students enrolled in it, and only its work.
+  const scoped =
+    scope === "all"
+      ? perStudent
+      : perStudent
+          .filter((p) => p.enrolled.has(scope))
+          .map((p) => {
+            const assessments = p.assessments.filter((a) => a.courseId === scope)
+            const ids = new Set(assessments.map((a) => a._id as string))
+            return {
+              ...p,
+              assessments,
+              attempts: p.attempts.filter((a) => ids.has(a.assessmentId)),
+              drafts: p.drafts.filter((d) => ids.has(d.assessmentId)),
+            }
+          })
+  const attempts = scoped.flatMap((p) => p.attempts)
   const markedScores = attempts.filter(isMarked).map((attempt) => attempt.score ?? 0)
   const pending = attempts.filter((attempt) => !isMarked(attempt)).length
+  const assessmentsInScope = Array.from(new Map(scoped.flatMap((p) => p.assessments).map((a) => [a._id, a])).values())
+  const notEnrolled = perStudent
+    .filter((p) => p.enrolled.size === 0)
+    .sort((a, b) => b.student.joinedAt - a.student.joinedAt)
 
-  const rows = students
-    .map((student) => {
-      const own = attempts.filter((attempt) => attempt.userId === student.id)
-      const ownDrafts = drafts.filter((draft) => draft.userId === student.id && inScope.has(draft.assessmentId))
+  const rows = scoped
+    .map(({ student, enrolled, attempts: own, drafts: ownDrafts, assessments }) => {
       const summary = summarize(buildGradeRows(assessments, courses, own, ownDrafts, now), own, now)
       const lastActive = Math.max(
         0,
         ...own.map((attempt) => Date.parse(attempt.completedAt)),
         ...ownDrafts.map((draft) => Date.parse(draft.updatedAt)),
       )
-      return { student, summary, lastActive }
+      const studentCourses = courses.filter((course) => enrolled.has(course._id))
+      return { student, enrolled, studentCourses, summary, lastActive }
     })
     .sort((a, b) => b.lastActive - a.lastActive || a.student.name.localeCompare(b.student.name))
 
   const activeThisWeek = rows.filter((row) => row.lastActive > now - WEEK).length
-  const possible = students.length * assessments.length
+  const possible = rows.reduce((sum, row) => sum + row.summary.total, 0)
   const submitted = rows.reduce((sum, row) => sum + row.summary.submitted, 0)
 
   // Course averages across the class, or, for one course, each assessment's average.
   const bars: AverageBarRow[] =
     scope === "all"
-      ? coursesWithWork
+      ? coursesWithStudents
           .map((course): AverageBarRow | null => {
-            const ids = new Set(assessments.filter((a) => a.courseId === course._id).map((a) => a._id))
+            const ids = new Set(assessmentsInScope.filter((a) => a.courseId === course._id).map((a) => a._id as string))
             const scores = attempts.filter((a) => ids.has(a.assessmentId) && isMarked(a)).map((a) => a.score ?? 0)
             const avg = average(scores)
             return avg === null
@@ -101,7 +126,7 @@ export default function TutorStudentsPage() {
           })
           .filter((row): row is AverageBarRow => row !== null)
           .sort((a, b) => b.average - a.average)
-      : assessments
+      : assessmentsInScope
           .map((assessment): AverageBarRow | null => {
             const own = attempts.filter((a) => a.assessmentId === assessment._id)
             const avg = average(own.filter(isMarked).map((a) => a.score ?? 0))
@@ -111,7 +136,7 @@ export default function TutorStudentsPage() {
               : {
                   id: assessment._id,
                   label: assessment.title,
-                  sublabel: `${by} of ${students.length} student${students.length === 1 ? "" : "s"} submitted`,
+                  sublabel: `${by} of ${scoped.length} enrolled student${scoped.length === 1 ? "" : "s"} submitted`,
                   average: avg,
                 }
           })
@@ -127,7 +152,7 @@ export default function TutorStudentsPage() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All courses</SelectItem>
-              {coursesWithWork.map((course) => (
+              {coursesWithStudents.map((course) => (
                 <SelectItem key={course._id} value={course._id}>
                   {course.code} · {course.name}
                 </SelectItem>
@@ -135,16 +160,59 @@ export default function TutorStudentsPage() {
             </SelectContent>
           </Select>
           <p className="text-sm text-muted-foreground">
-            {assessments.length} assessment{assessments.length === 1 ? "" : "s"}
+            {scope === "all"
+              ? `${assessmentsInScope.length} assessment${assessmentsInScope.length === 1 ? "" : "s"} across enrolled courses`
+              : `${assessmentsInScope.length} assessment${assessmentsInScope.length === 1 ? "" : "s"} · ${scoped.length} enrolled`}
           </p>
         </div>
+
+        {scope === "all" && notEnrolled.length > 0 && (
+          <section className="rounded-2xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-500/30 dark:bg-amber-500/10 sm:p-5">
+            <div className="flex items-start gap-3">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
+                <UserPlus className="size-4" />
+              </span>
+              <div>
+                <h2 className="font-semibold">
+                  {notEnrolled.length} student{notEnrolled.length === 1 ? " is" : "s are"} waiting to be enrolled
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  They&apos;ve signed up but can&apos;t open any course until you enrol them.
+                </p>
+              </div>
+            </div>
+            <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {notEnrolled.map(({ student }) => (
+                <li key={student.id} className="flex items-center gap-3 rounded-xl border bg-card p-3">
+                  <span className="bg-brand-gradient flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white">
+                    {initials(student.name)}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium">{student.name}</p>
+                    <p className="truncate text-xs text-muted-foreground">Joined {shortDate(student.joinedAt)}</p>
+                  </div>
+                  <StudentEnrolmentDialog
+                    student={student}
+                    courses={courses}
+                    enrolledCourseIds={new Set()}
+                    trigger={
+                      <Button size="sm" aria-label={`Enrol ${student.name}`}>
+                        Enrol
+                      </Button>
+                    }
+                  />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           <StatTile
             icon={Users}
             tint="bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-400"
-            label="Students"
-            value={String(students.length)}
+            label={scope === "all" ? "Students" : "Enrolled students"}
+            value={String(rows.length)}
             detail={`${activeThisWeek} active in the last 7 days`}
           />
           <StatTile
@@ -181,7 +249,7 @@ export default function TutorStudentsPage() {
         {bars.length > 0 && (
           <section className="rounded-2xl border bg-card p-5 shadow-sm">
             <h3 className="font-semibold">{scope === "all" ? "Average score by course" : "Average score by assessment"}</h3>
-            <p className="mb-4 text-xs text-muted-foreground">Across every marked student submission</p>
+            <p className="mb-4 text-xs text-muted-foreground">Across every marked submission by enrolled students</p>
             <AverageBars rows={bars} />
           </section>
         )}
@@ -193,7 +261,7 @@ export default function TutorStudentsPage() {
           </div>
           <ul className="divide-y md:hidden">
             {rows.length === 0 && <li className="py-10 text-center text-sm text-muted-foreground">No students yet</li>}
-            {rows.map(({ student, summary, lastActive }) => (
+            {rows.map(({ student, studentCourses, summary, lastActive }) => (
               <li key={student.id}>
                 <Link href={`/tutor/students/${student.id}`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted/40">
                   <span className="bg-brand-gradient flex size-10 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white">
@@ -201,6 +269,15 @@ export default function TutorStudentsPage() {
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium">{student.name}</p>
+                    <p className="truncate text-xs">
+                      {studentCourses.length > 0 ? (
+                        <span className="font-medium text-muted-foreground">
+                          {studentCourses.map((course) => course.code).join(" · ")}
+                        </span>
+                      ) : (
+                        <span className="font-medium text-amber-700 dark:text-amber-400">Not enrolled</span>
+                      )}
+                    </p>
                     <p className="text-xs text-muted-foreground">
                       {summary.submitted} of {summary.total} submitted
                       {summary.counts.pending > 0 && ` · ${summary.counts.pending} waiting`}
@@ -227,6 +304,7 @@ export default function TutorStudentsPage() {
             <TableHeader>
               <TableRow className="hover:bg-transparent">
                 <TableHead className="pl-5">Student</TableHead>
+                <TableHead>Courses</TableHead>
                 <TableHead>Submitted</TableHead>
                 <TableHead>Waiting</TableHead>
                 <TableHead>Average</TableHead>
@@ -239,12 +317,12 @@ export default function TutorStudentsPage() {
             <TableBody>
               {rows.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="py-10 text-center text-muted-foreground">
+                  <TableCell colSpan={7} className="py-10 text-center text-muted-foreground">
                     No students yet
                   </TableCell>
                 </TableRow>
               ) : (
-                rows.map(({ student, summary, lastActive }) => {
+                rows.map(({ student, studentCourses, summary, lastActive }) => {
                   const href = `/tutor/students/${student.id}`
                   const share = summary.total > 0 ? (summary.submitted / summary.total) * 100 : 0
                   return (
@@ -256,6 +334,26 @@ export default function TutorStudentsPage() {
                           </span>
                           <span className="max-w-48 truncate">{student.name}</span>
                         </Link>
+                      </TableCell>
+                      <TableCell>
+                        {studentCourses.length > 0 ? (
+                          <div className="flex max-w-56 flex-wrap gap-1">
+                            {studentCourses.map((course) => (
+                              <span
+                                key={course._id}
+                                title={course.name}
+                                className="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium"
+                              >
+                                <span className={cn("size-2 rounded-full", course.color)} />
+                                {course.code}
+                              </span>
+                            ))}
+                          </div>
+                        ) : (
+                          <span className="inline-flex rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-500/10 dark:text-amber-400">
+                            Not enrolled
+                          </span>
+                        )}
                       </TableCell>
                       <TableCell>
                         <div className="w-32">

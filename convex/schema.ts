@@ -90,6 +90,19 @@ export default defineSchema({
     hidden: v.optional(v.boolean()),
   }),
 
+  // A student enrolled in a course by a tutor. Students can only open, and take assessments in,
+  // courses they are enrolled in (tutors open everything). enrolledBy is the tutor's user id;
+  // it is missing for enrolments made by enrolments:backfillFromAttempts.
+  enrolments: defineTable({
+    userId: v.string(),
+    courseId: v.id("courses"),
+    enrolledAt: v.string(),
+    enrolledBy: v.optional(v.string()),
+  })
+    .index("by_userId", ["userId"])
+    .index("by_courseId", ["courseId"])
+    .index("by_user_course", ["userId", "courseId"]),
+
   notes: defineTable({
     courseId: v.id("courses"),
     title: v.string(),

@@ -15,6 +15,7 @@ import { LockStatusBadge } from "@/components/access/lock-status-badge"
 import { UnlockDialog } from "@/components/access/unlock-dialog"
 import { ResourcePageLoading } from "@/components/loading/loading-states"
 import { LockedContent } from "@/components/access/locked-content"
+import { NotEnrolled } from "@/components/access/not-enrolled"
 
 export default function CourseResourcesPage() {
   const params = useParams()
@@ -29,6 +30,8 @@ export default function CourseResourcesPage() {
           <ResourcePageLoading />
         ) : course === null ? (
           <p className="text-muted-foreground">Course not found.</p>
+        ) : !course.enrolled ? (
+          <NotEnrolled course={course} />
         ) : course.locked ? (
           <LockedContent title={`${course.name} is locked`} />
         ) : (

@@ -73,10 +73,12 @@ export const listByIds = query({
   },
 })
 
+type Student = PublicUser & { /** When they first signed in (ms). */ joinedAt: number }
+
 /** Every student (everyone without the tutor role), for the tutor's Students page. */
 export const listStudents = query({
   args: {},
-  handler: async (ctx): Promise<PublicUser[]> => {
+  handler: async (ctx): Promise<Student[]> => {
     await requireTutor(ctx)
     const profiles = await ctx.db.query("userProfiles").collect()
     const students = await Promise.all(
@@ -85,11 +87,16 @@ export const listStudents = query({
         .map(async (profile) => {
           const user = await authComponent.getAnyUserById(ctx, profile.userId)
           return user
-            ? { id: user._id as string, name: profile.username ?? user.name, email: user.email }
+            ? {
+                id: user._id as string,
+                name: profile.username ?? user.name,
+                email: user.email,
+                joinedAt: profile._creationTime,
+              }
             : null
         }),
     )
-    return students.filter((student): student is PublicUser => student !== null)
+    return students.filter((student): student is Student => student !== null)
   },
 })
 

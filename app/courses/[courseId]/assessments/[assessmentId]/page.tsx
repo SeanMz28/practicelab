@@ -9,6 +9,7 @@ import { AssessmentInterface } from "@/components/assessment/assessment-interfac
 import { PasswordGate } from "@/components/access/password-gate"
 import { AssessmentPageLoading } from "@/components/loading/loading-states"
 import { LockedContent } from "@/components/access/locked-content"
+import { NotEnrolled } from "@/components/access/not-enrolled"
 import { useRecordView } from "@/hooks/use-record-view"
 
 interface AssessmentPageProps {
@@ -33,6 +34,8 @@ export default function AssessmentPage({ params }: AssessmentPageProps) {
       <DashboardHeader />
       {isLoading ? (
         <AssessmentPageLoading />
+      ) : course && !course.enrolled ? (
+        <NotEnrolled course={course} />
       ) : course?.locked ? (
         <LockedContent title={`${course.name} is locked`} />
       ) : notFound ? (

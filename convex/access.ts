@@ -28,17 +28,54 @@ async function getCredential(
     .unique()
 }
 
-async function userIsTutor(ctx: ReadCtx, userId: string) {
+/** Who is asking: their user id, whether they are a tutor, and the courses they are enrolled in. */
+export interface Viewer {
+  userId: string | null
+  isTutor: boolean
+  enrolledCourseIds: Set<string>
+}
+
+// One lookup per function call: access checks run once per course, note or assessment in a list,
+// and each would otherwise ask the auth component who the user is again.
+const viewers = new WeakMap<object, Promise<Viewer>>()
+
+async function loadViewer(ctx: ReadCtx): Promise<Viewer> {
+  const authUser = await authComponent.safeGetAuthUser(ctx)
+  if (!authUser) return { userId: null, isTutor: false, enrolledCourseIds: new Set() }
   const profile = await ctx.db
     .query("userProfiles")
-    .withIndex("by_userId", (q) => q.eq("userId", userId))
+    .withIndex("by_userId", (q) => q.eq("userId", authUser._id))
     .unique()
-  return profile?.role === "tutor"
+  const isTutor = profile?.role === "tutor"
+  const enrolments = isTutor
+    ? []
+    : await ctx.db
+        .query("enrolments")
+        .withIndex("by_userId", (q) => q.eq("userId", authUser._id))
+        .collect()
+  return {
+    userId: authUser._id,
+    isTutor,
+    enrolledCourseIds: new Set(enrolments.map((enrolment) => enrolment.courseId)),
+  }
+}
+
+export function getViewer(ctx: ReadCtx): Promise<Viewer> {
+  let viewer = viewers.get(ctx)
+  if (!viewer) {
+    viewer = loadViewer(ctx)
+    viewers.set(ctx, viewer)
+  }
+  return viewer
+}
+
+/** Tutors count as enrolled everywhere, so their student view shows every course. */
+export function isEnrolledIn(viewer: Viewer, courseId: string) {
+  return viewer.isTutor || viewer.enrolledCourseIds.has(courseId)
 }
 
 async function requesterIsTutor(ctx: ReadCtx) {
-  const authUser = await authComponent.safeGetAuthUser(ctx)
-  return authUser ? userIsTutor(ctx, authUser._id) : false
+  return (await getViewer(ctx)).isTutor
 }
 
 async function userHasGrant(
@@ -77,12 +114,12 @@ export async function getResourceAccessStatus(
   const credential = await getCredential(ctx, resourceType, resourceId)
   if (!credential) return { passwordProtected: false, unlocked: true }
 
-  const authUser = await authComponent.safeGetAuthUser(ctx)
+  const viewer = await getViewer(ctx)
   return {
     passwordProtected: true,
     unlocked:
-      authUser != null &&
-      (await userHasGrant(ctx, authUser._id, resourceType, resourceId, credential._id)),
+      viewer.userId !== null &&
+      (await userHasGrant(ctx, viewer.userId, resourceType, resourceId, credential._id)),
   }
 }
 
@@ -94,19 +131,26 @@ export async function canAccessResource(
   const credential = await getCredential(ctx, resourceType, resourceId)
   if (!credential) return true
 
-  const authUser = await authComponent.safeGetAuthUser(ctx)
-  if (!authUser) return false
-  if (await userIsTutor(ctx, authUser._id)) return true
+  const viewer = await getViewer(ctx)
+  if (!viewer.userId) return false
+  if (viewer.isTutor) return true
 
-  return userHasGrant(ctx, authUser._id, resourceType, resourceId, credential._id)
+  return userHasGrant(ctx, viewer.userId, resourceType, resourceId, credential._id)
 }
 
+/**
+ * Whether the current user can open a course and everything in it (notes, assessments,
+ * resources, submitting work). Students must be enrolled, and the course must be neither locked
+ * nor hidden; a course password applies on top. Tutors can open everything.
+ */
 export async function canAccessCourse(ctx: ReadCtx, courseId: string) {
   const courseIdValue = ctx.db.normalizeId("courses", courseId)
   if (!courseIdValue) return false
   const course = await ctx.db.get(courseIdValue)
   if (!course) return false
-  if ((course.locked || course.hidden) && !(await requesterIsTutor(ctx))) return false
+  const viewer = await getViewer(ctx)
+  if (!viewer.isTutor && (course.locked || course.hidden)) return false
+  if (!isEnrolledIn(viewer, course._id)) return false
 
   return canAccessResource(ctx, "course", courseId)
 }

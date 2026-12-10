@@ -83,14 +83,19 @@ export function GradesView({ mode, courses, assessments, attempts, drafts }: Gra
   const summary = summarize(rows, attempts, now)
 
   if (allRows.length === 0) {
+    const noCourses = courses.length === 0
     return (
       <div className="rounded-2xl border border-dashed bg-card p-10 text-center">
         <ListChecks className="mx-auto mb-3 size-8 text-muted-foreground" />
-        <p className="font-medium">No assessments yet</p>
+        <p className="font-medium">{noCourses ? "No courses yet" : "No assessments yet"}</p>
         <p className="mt-1 text-sm text-muted-foreground">
           {mode === "student"
-            ? "When your courses have quizzes or assignments, they will show up here."
-            : "This student has no assessments available yet."}
+            ? noCourses
+              ? "You're not enrolled in any courses yet. Once your tutor enrols you, your assessments and grades show up here."
+              : "When your courses have quizzes or assignments, they will show up here."
+            : noCourses
+              ? "This student isn't enrolled in any courses yet."
+              : "This student's courses have no assessments yet."}
         </p>
       </div>
     )

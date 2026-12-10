@@ -12,6 +12,7 @@ import { ArrowLeft, Calendar } from "lucide-react"
 import { PasswordGate } from "@/components/access/password-gate"
 import { NotePageLoading } from "@/components/loading/loading-states"
 import { LockedContent } from "@/components/access/locked-content"
+import { NotEnrolled } from "@/components/access/not-enrolled"
 import { useRecordView } from "@/hooks/use-record-view"
 
 interface NotePageProps {
@@ -36,6 +37,8 @@ export default function NotePage({ params }: NotePageProps) {
           <NotePageLoading />
         ) : notFound ? (
           <p className="text-muted-foreground">Note not found.</p>
+        ) : !course.enrolled ? (
+          <NotEnrolled course={course} />
         ) : course.locked ? (
           <LockedContent title={`${course.name} is locked`} />
         ) : (

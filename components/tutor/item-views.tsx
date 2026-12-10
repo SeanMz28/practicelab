@@ -107,7 +107,7 @@ export function ItemViews({ activity, itemType, itemId }: ItemViewsProps) {
     return (
       <p className="flex items-center gap-2 text-sm text-muted-foreground">
         <Eye className="h-4 w-4" />
-        No students have opened anything in this course yet.
+        No students are enrolled in this course yet. Enrol them from the Students tab.
       </p>
     )
   }
@@ -214,8 +214,7 @@ export function ItemViews({ activity, itemType, itemId }: ItemViewsProps) {
           )}
 
           <p className="text-xs text-muted-foreground">
-            Out of the {total} {total === 1 ? "student" : "students"} who have opened or attempted anything in
-            this course.
+            Out of the {total} {total === 1 ? "student" : "students"} enrolled in this course.
             {unrecorded && " Some opened it before visits were recorded, so only their progress shows."}
           </p>
         </div>

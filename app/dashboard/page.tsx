@@ -14,7 +14,7 @@ export default function DashboardPage() {
 
         <StatsCards />
 
-        <div className="grid gap-8 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
           <section className="lg:col-span-2">
             <h2 className="mb-4 text-xl font-bold tracking-tight sm:text-2xl">Your courses</h2>
             <CourseGrid />

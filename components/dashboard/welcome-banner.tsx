@@ -34,6 +34,7 @@ function useLocalGreeting() {
 
 export function WelcomeBanner() {
   const me = useQuery(api.users.me)
+  const courses = useQuery(api.courses.list)
   const attempts = useQuery(api.attempts.listForCurrentUser)
 
   const { hello, date } = useLocalGreeting()
@@ -43,7 +44,9 @@ export function WelcomeBanner() {
     graded.length > 0 ? Math.round(graded.reduce((sum, a) => sum + (a.score ?? 0), 0) / graded.length) : null
 
   let summary = "Pick a course below to get started."
-  if (attempts && attempts.length > 0) {
+  if (courses && !courses.some((course) => course.enrolled)) {
+    summary = "You're not enrolled in any courses yet. Your tutor will enrol you, and your courses will show up below."
+  } else if (attempts && attempts.length > 0) {
     summary = `You have completed ${attempts.length} assessment${attempts.length === 1 ? "" : "s"}`
     summary += average !== null ? ` with an average of ${average}%. Keep it going!` : ". Keep it going!"
   }
