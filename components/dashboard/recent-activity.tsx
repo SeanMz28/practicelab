@@ -2,7 +2,7 @@
 
 import { Card, CardContent } from "@/components/ui/card"
 import { Clock, ListChecks } from "lucide-react"
-import { cn } from "@/lib/utils"
+import { ScoreBadge } from "@/components/grades/grade-badges"
 import { useQuery } from "convex/react"
 import { api } from "@/convex/_generated/api"
 
@@ -58,7 +58,7 @@ export function RecentActivity() {
         <ul>
           {recent.map((activity) => (
             <li key={activity.id} className="flex items-center gap-3 rounded-xl px-3 py-3">
-              <ScorePill score={activity.score} />
+              <ScoreBadge score={activity.score} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">{activity.title}</p>
                 <p className="truncate text-xs text-muted-foreground">{activity.course}</p>
@@ -72,25 +72,5 @@ export function RecentActivity() {
         </ul>
       </CardContent>
     </Card>
-  )
-}
-
-// The score in a coloured circle: green from 75%, amber from 50%, red below; grey while it is being marked.
-function ScorePill({ score }: { score: number | null }) {
-  const tone =
-    score === null
-      ? "bg-muted text-muted-foreground"
-      : score >= 75
-        ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400"
-        : score >= 50
-          ? "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400"
-          : "bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-400"
-  return (
-    <span
-      className={cn("flex size-12 shrink-0 items-center justify-center rounded-xl text-sm font-bold tabular-nums", tone)}
-      title={score === null ? "Waiting to be marked" : `Score: ${score}%`}
-    >
-      {score === null ? "…" : `${score}%`}
-    </span>
   )
 }

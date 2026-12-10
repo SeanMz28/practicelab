@@ -73,6 +73,26 @@ export const listByIds = query({
   },
 })
 
+/** Every student (everyone without the tutor role), for the tutor's Students page. */
+export const listStudents = query({
+  args: {},
+  handler: async (ctx): Promise<PublicUser[]> => {
+    await requireTutor(ctx)
+    const profiles = await ctx.db.query("userProfiles").collect()
+    const students = await Promise.all(
+      profiles
+        .filter((profile) => profile.role !== "tutor")
+        .map(async (profile) => {
+          const user = await authComponent.getAnyUserById(ctx, profile.userId)
+          return user
+            ? { id: user._id as string, name: profile.username ?? user.name, email: user.email }
+            : null
+        }),
+    )
+    return students.filter((student): student is PublicUser => student !== null)
+  },
+})
+
 export const ensureProfile = mutation({
   args: {},
   handler: async (ctx) => {

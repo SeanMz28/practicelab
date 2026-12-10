@@ -60,6 +60,18 @@ export const list = query({
   },
 })
 
+/** One student's attempts, for a tutor looking at that student's grades. */
+export const listForStudent = query({
+  args: { userId: v.string() },
+  handler: async (ctx, args) => {
+    await requireTutor(ctx)
+    return ctx.db
+      .query("assessmentAttempts")
+      .withIndex("by_userId", (q) => q.eq("userId", args.userId))
+      .collect()
+  },
+})
+
 export const listForCurrentUser = query({
   args: {},
   handler: async (ctx) => {
@@ -384,6 +396,25 @@ export const listMyDrafts = query({
       .withIndex("by_userId", (q) => q.eq("userId", authUser._id))
       .collect()
     return drafts.map((draft) => ({ assessmentId: draft.assessmentId, updatedAt: draft.updatedAt }))
+  },
+})
+
+/** Unfinished assignments, for tutors: every student's, or one student's when userId is given. */
+export const listDraftsForTutor = query({
+  args: { userId: v.optional(v.string()) },
+  handler: async (ctx, args) => {
+    await requireTutor(ctx)
+    const drafts = args.userId
+      ? await ctx.db
+          .query("assessmentDrafts")
+          .withIndex("by_userId", (q) => q.eq("userId", args.userId!))
+          .collect()
+      : await ctx.db.query("assessmentDrafts").collect()
+    return drafts.map((draft) => ({
+      assessmentId: draft.assessmentId,
+      userId: draft.userId,
+      updatedAt: draft.updatedAt,
+    }))
   },
 })
 

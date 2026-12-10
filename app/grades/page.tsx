@@ -1,24 +1,18 @@
 import { DashboardHeader } from "@/components/dashboard/dashboard-header"
-import { GradesOverview } from "@/components/grades/grades-overview"
-import { GradesList } from "@/components/grades/grades-list"
+import { StudentGrades } from "@/components/grades/student-grades"
 
 export default function GradesPage() {
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="flex min-h-screen flex-col">
       <DashboardHeader />
 
-      <main className="flex-1 container mx-auto px-4 py-8">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold mb-2">Your Grades</h1>
-          <p className="text-muted-foreground">Track your assessment performance and academic progress</p>
+      <main className="container mx-auto flex-1 px-4 py-6 sm:py-8">
+        <div className="mb-6">
+          <h1 className="text-3xl font-bold tracking-tight">Your grades</h1>
+          <p className="mt-1 text-muted-foreground">Every assessment in your courses, with your scores and progress</p>
         </div>
 
-        <GradesOverview />
-
-        <div className="mt-8">
-          <h2 className="text-2xl font-bold mb-4">Assessment History</h2>
-          <GradesList />
-        </div>
+        <StudentGrades />
       </main>
     </div>
   )

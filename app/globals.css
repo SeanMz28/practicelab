@@ -29,6 +29,12 @@
   --chart-3: oklch(0.6 0.12 240);
   --chart-4: oklch(0.75 0.1 85);
   --chart-5: oklch(0.55 0.13 250);
+  /* Grades charts, checked for colour-blind separation and contrast on the card colour. */
+  --chart-score: #1c50a7;
+  --status-done: #059669;
+  --status-waiting: #f59e0b;
+  --status-progress: #0ea5e9;
+  --status-overdue: #ef4444;
   --radius: 0.625rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
@@ -66,6 +72,11 @@
   --chart-3: oklch(0.7 0.12 240);
   --chart-4: oklch(0.78 0.1 85);
   --chart-5: oklch(0.65 0.13 250);
+  --chart-score: #5991ed;
+  --status-done: #10b981;
+  --status-waiting: #d28e05;
+  --status-progress: #0ea5e9;
+  --status-overdue: #ef4444;
   --sidebar: oklch(0.205 0.02 260);
   --sidebar-foreground: oklch(0.96 0.005 260);
   --sidebar-primary: oklch(0.72 0.14 260);
@@ -77,6 +88,11 @@
 }
 
 @theme inline {
+  --color-chart-score: var(--chart-score);
+  --color-status-done: var(--status-done);
+  --color-status-waiting: var(--status-waiting);
+  --color-status-progress: var(--status-progress);
+  --color-status-overdue: var(--status-overdue);
   --font-sans: "Geist", "Geist Fallback";
   --font-mono: "Geist Mono", "Geist Mono Fallback";
   --color-background: var(--background);
