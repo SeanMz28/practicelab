@@ -118,7 +118,12 @@ $C = 0$ gives back $y = 1$.
 When you have worked through these notes, take the Week 1 Part 1 quiz.
 `
 
-const day2 = String.raw`These notes go with Part 2 of Week 1 (Zill & Wright 2.3).
+const day2 = String.raw`**Video resources**
+
+- [Linear First-Order Differential Equations](https://www.youtube.com/watch?v=rO31HNxBedg) (Professor Dave Explains)
+- [First Order Linear Differential Equations](https://www.youtube.com/watch?v=gd1FYn86P0c) (The Organic Chemistry Tutor)
+
+These notes go with Part 2 of Week 1 (Zill & Wright 2.3).
 
 An equation is **linear** when $y$ and $y'$ appear only to the first power and are never multiplied together:
 
